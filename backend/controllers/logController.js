@@ -1,0 +1,17 @@
+import mongoose from "mongoose";
+import Habit from "../models/Habit.js";
+import HabitLog from "../models/HabitLog.js";
+import { buildStats, calendarKeys, dateKey, isDateKey } from "../utils/dateHelpers.js";
+
+const validId = mongoose.isValidObjectId;
+const serialize = (log) => ({ ...log.toObject(), habitId: log.habit });
+async function ensureHabit(id, user) { return validId(id) ? Habit.findOne({ _id: id, user: user._id }) : null; }
+function dateFrom(req) { const key = req.body.date || req.query.date || dateKey(); return isDateKey(key) ? key : null; }
+
+export async function toggle(req, res) { const { habitId } = req.body; const completedDate = dateFrom(req); if (!habitId || !completedDate) return res.status(400).json({ message: "A valid habitId and YYYY-MM-DD date are required." }); const habit = await ensureHabit(habitId, req.user); if (!habit) return res.status(404).json({ message: "Habit not found." }); const existing = await HabitLog.findOne({ user: req.user._id, habit: habitId, completedDate }); if (existing) { await existing.deleteOne(); return res.json({ completed: false, habitId, completedDate }); } const log = await HabitLog.create({ user: req.user._id, habit: habitId, completedDate, completed: true }); res.status(201).json({ ...serialize(log), completed: true }); }
+export async function complete(req, res) { const { habitId } = req.body; const completedDate = dateFrom(req); if (!habitId || !completedDate) return res.status(400).json({ message: "A valid habitId and YYYY-MM-DD date are required." }); if (!(await ensureHabit(habitId, req.user))) return res.status(404).json({ message: "Habit not found." }); const log = await HabitLog.findOneAndUpdate({ user: req.user._id, habit: habitId, completedDate }, { $setOnInsert: { user: req.user._id, habit: habitId, completedDate, completed: true } }, { upsert: true, new: true }); res.status(201).json(serialize(log)); }
+export async function uncomplete(req, res) { const { habitId } = req.body; const completedDate = dateFrom(req); if (!habitId || !completedDate) return res.status(400).json({ message: "A valid habitId and YYYY-MM-DD date are required." }); await HabitLog.deleteOne({ user: req.user._id, habit: habitId, completedDate }); res.json({ message: "Habit marked incomplete." }); }
+export async function today(req, res) { const logs = await HabitLog.find({ user: req.user._id, completedDate: dateKey() }); res.json(logs.map(serialize)); }
+export async function range(req, res) { const { start, end } = req.query; if (!isDateKey(start) || !isDateKey(end) || start > end) return res.status(400).json({ message: "Provide a valid start and end date." }); const logs = await HabitLog.find({ user: req.user._id, completedDate: { $gte: start, $lte: end } }).sort({ completedDate: 1 }); res.json(logs.map(serialize)); }
+export async function heatmap(req, res) { const days = Math.min(Math.max(Number(req.query.days) || 90, 1), 365); const end = dateKey(); const start = dateKey(new Date(Date.now() - (days - 1) * 86400000)); const logs = await HabitLog.find({ user: req.user._id, completedDate: { $gte: start, $lte: end } }); const counts = logs.reduce((map, log) => map.set(log.completedDate, (map.get(log.completedDate) || 0) + 1), new Map()); res.json(calendarKeys(start, end).map((date) => ({ date, count: counts.get(date) || 0 }))); }
+export async function stats(req, res) { const habits = await Habit.find({ user: req.user._id }); const logs = await HabitLog.find({ user: req.user._id }); res.json(buildStats(habits, logs, 30)); }

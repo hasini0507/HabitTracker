@@ -1,0 +1,16 @@
+import mongoose from "mongoose";
+import Habit from "../models/Habit.js";
+import HabitLog from "../models/HabitLog.js";
+
+const validId = (id) => mongoose.isValidObjectId(id);
+const fields = ["name", "description", "category", "frequency", "targetDays", "icon", "color"];
+function validate(data) { if (data.name !== undefined && !String(data.name).trim()) return "Habit name is required."; if (data.targetDays !== undefined && (!Number.isInteger(Number(data.targetDays)) || Number(data.targetDays) < 1 || Number(data.targetDays) > 7)) return "Target days must be from 1 to 7."; if (data.frequency && !["daily", "weekly"].includes(data.frequency)) return "Frequency must be daily or weekly."; return null; }
+async function owned(id, user) { return validId(id) ? Habit.findOne({ _id: id, user: user._id }) : null; }
+
+export async function listHabits(req, res) { const filter = { user: req.user._id }; if (req.query.includeArchived !== "true") filter.isArchived = false; res.json(await Habit.find(filter).sort({ order: 1, createdAt: 1 })); }
+export async function getHabit(req, res) { const habit = await owned(req.params.id, req.user); if (!habit) return res.status(404).json({ message: "Habit not found." }); res.json(habit); }
+export async function createHabit(req, res) { const error = validate(req.body); if (error) return res.status(400).json({ message: error }); const last = await Habit.findOne({ user: req.user._id }).sort({ order: -1 }); const data = Object.fromEntries(fields.filter((field) => req.body[field] !== undefined).map((field) => [field, req.body[field]])); res.status(201).json(await Habit.create({ ...data, user: req.user._id, order: last ? last.order + 1 : 0 })); }
+export async function updateHabit(req, res) { const habit = await owned(req.params.id, req.user); if (!habit) return res.status(404).json({ message: "Habit not found." }); const error = validate(req.body); if (error) return res.status(400).json({ message: error }); for (const field of fields) if (req.body[field] !== undefined) habit[field] = req.body[field]; await habit.save(); res.json(habit); }
+export async function deleteHabit(req, res) { const habit = await owned(req.params.id, req.user); if (!habit) return res.status(404).json({ message: "Habit not found." }); await HabitLog.deleteMany({ user: req.user._id, habit: habit._id }); await habit.deleteOne(); res.json({ message: "Habit deleted." }); }
+export async function archiveHabit(req, res) { const habit = await owned(req.params.id, req.user); if (!habit) return res.status(404).json({ message: "Habit not found." }); habit.isArchived = req.body.isArchived === undefined ? !habit.isArchived : Boolean(req.body.isArchived); await habit.save(); res.json(habit); }
+export async function reorderHabits(req, res) { const ids = req.body.habitIds; if (!Array.isArray(ids) || !ids.length || ids.some((id) => !validId(id))) return res.status(400).json({ message: "habitIds must be a valid array." }); const count = await Habit.countDocuments({ user: req.user._id, _id: { $in: ids } }); if (count !== ids.length) return res.status(403).json({ message: "One or more habits do not belong to you." }); await Promise.all(ids.map((id, order) => Habit.updateOne({ _id: id, user: req.user._id }, { order }))); res.json({ message: "Habits reordered." }); }
