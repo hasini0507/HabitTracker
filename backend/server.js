@@ -16,6 +16,7 @@ import analyticsRoutes from "./routes/analytics.js";
 import goalRoutes from "./routes/goals.js";
 import challengeRoutes from "./routes/challenges.js";
 import gamificationRoutes from "./routes/gamification.js";
+import cronRoutes from "./routes/cron.js";
 
 // Models
 import Reminder from "./models/Reminder.js";
@@ -205,6 +206,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/goals", goalRoutes);
 app.use("/api/gamification", gamificationRoutes);
+app.use("/api/cron", cronRoutes);
 
 // Error handling
 app.use(notFound);
