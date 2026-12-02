@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import dns from "node:dns";
 
+let connectionPromise = null;
+
 function configureMongoDns() {
   const servers = process.env.MONGODB_DNS_SERVERS
     ?.split(",")
@@ -10,34 +12,66 @@ function configureMongoDns() {
   if (!servers?.length) return;
 
   try {
-    // The MongoDB driver's mongodb+srv handling uses Node's DNS resolver.
-    // This opt-in override is useful when the Windows-configured resolver
-    // refuses SRV records even though Atlas is otherwise reachable.
     dns.setServers(servers);
-    console.log(`MongoDB DNS resolver override enabled (${servers.length} server${servers.length === 1 ? "" : "s"}).`);
+
+    console.log(
+      `MongoDB DNS resolver override enabled (${servers.length} servers).`
+    );
   } catch (error) {
-    throw new Error(`MONGODB_DNS_SERVERS is invalid: ${error.message}`);
+    throw new Error(
+      `MONGODB_DNS_SERVERS is invalid: ${error.message}`
+    );
   }
 }
 
 export async function connectDatabase() {
   if (!process.env.MONGO_URI) {
-    throw new Error("MONGO_URI is not configured. Copy .env.example to .env and set it.");
+    throw new Error("MONGO_URI is not configured.");
   }
+
+  // Reuse an existing database connection
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
+  // Reuse an ongoing connection attempt
+  if (connectionPromise) {
+    return connectionPromise;
+  }
+
   mongoose.set("strictQuery", true);
+
   configureMongoDns();
 
-  try {
-    await mongoose.connect(process.env.MONGO_URI, {
+  connectionPromise = mongoose
+    .connect(process.env.MONGO_URI, {
       serverSelectionTimeoutMS: 10000,
-      // Avoid the driver's implicit "test" fallback if a runtime URI omits its path.
       dbName: "habit-tracker",
+
+      // Limit connections per serverless instance
+      maxPoolSize: 5,
+      minPoolSize: 0,
+      maxIdleTimeMS: 60000,
+    })
+    .then(() => {
+      console.log("MongoDB connected successfully.");
+
+      return mongoose.connection;
+    })
+    .catch((error) => {
+      if (
+        /querySrv.*ECONNREFUSED/i.test(error.message) &&
+        !process.env.MONGODB_DNS_SERVERS
+      ) {
+        error.message +=
+          " Check your DNS resolver or MONGODB_DNS_SERVERS configuration.";
+      }
+
+      throw error;
+    })
+    .finally(() => {
+      connectionPromise = null;
     });
-    console.log(`MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`);
-  } catch (error) {
-    if (/querySrv.*ECONNREFUSED/i.test(error.message) && !process.env.MONGODB_DNS_SERVERS) {
-      error.message += " Node's configured DNS resolver refused the Atlas SRV query. Set MONGODB_DNS_SERVERS to a resolver that successfully resolves the SRV record, then restart.";
-    }
-    throw error;
-  }
+
+  return connectionPromise;
 }

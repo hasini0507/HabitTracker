@@ -16,19 +16,23 @@ import analyticsRoutes from "./routes/analytics.js";
 import goalRoutes from "./routes/goals.js";
 import challengeRoutes from "./routes/challenges.js";
 import gamificationRoutes from "./routes/gamification.js";
+
+// Models
+import Reminder from "./models/Reminder.js";
+import Notification from "./models/Notification.js";
+import ReminderDelivery from "./models/ReminderDelivery.js";
+import Challenge from "./models/Challenge.js";
+import ChallengeParticipant from "./models/ChallengeParticipant.js";
 import Achievement from "./models/Achievement.js";
 import GamificationState from "./models/GamificationState.js";
+
+// Security
 import {
   securityHeaders,
   apiLimiter,
   authLimiter,
   validateRequest,
 } from "./middleware/security.js";
-
-import {
-  startGamificationScheduler,
-  stopGamificationScheduler,
-} from "./services/gamificationScheduler.js";
 
 // Error handling
 import {
@@ -62,41 +66,106 @@ import {
   stopChallengeScheduler,
 } from "./services/challengeScheduler.js";
 
-// Models
-import Reminder from "./models/Reminder.js";
-import Notification from "./models/Notification.js";
-import ReminderDelivery from "./models/ReminderDelivery.js";
-import Challenge from "./models/Challenge.js";
-import ChallengeParticipant from "./models/ChallengeParticipant.js";
+import {
+  startGamificationScheduler,
+  stopGamificationScheduler,
+} from "./services/gamificationScheduler.js";
 
 const app = express();
+
+const isVercel = process.env.VERCEL === "1";
+
+const port = Number(process.env.PORT) || 8000;
+
 app.disable("x-powered-by");
 
-app.use(securityHeaders);
-
 // ==========================================
-// CONFIGURATION
+// SECURITY AND CONFIGURATION
 // ==========================================
 
 if (!process.env.JWT_SECRET) {
-  console.error("JWT_SECRET is not configured.");
-  process.exit(1);
+  throw new Error("JWT_SECRET is not configured.");
 }
+
+app.use(securityHeaders);
+
+const allowedOrigins = (
+  process.env.CLIENT_URL ||
+  "http://localhost:5173"
+)
+  .split(",")
+  .map((url) => url.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
-    origin: (
-      process.env.CLIENT_URL ||
-      "http://localhost:5173"
-    )
-      .split(",")
-      .map((url) => url.trim()),
+    origin: allowedOrigins,
     credentials: true,
   })
 );
 
 app.use(express.json({ limit: "100kb" }));
+
 app.use(validateRequest);
+
+// ==========================================
+// DATABASE INITIALIZATION
+// ==========================================
+
+let databasePromise = null;
+
+function initializeDatabase() {
+  if (!databasePromise) {
+    databasePromise = (async () => {
+      await connectDatabase();
+
+      await Promise.all([
+        Reminder.init(),
+        Notification.init(),
+        ReminderDelivery.init(),
+        Challenge.init(),
+        ChallengeParticipant.init(),
+        Achievement.init(),
+        GamificationState.init(),
+      ]);
+    })().catch((error) => {
+      databasePromise = null;
+      throw error;
+    });
+  }
+
+  return databasePromise;
+}
+
+// ==========================================
+// HEALTH CHECK
+// ==========================================
+
+app.get("/health", async (req, res) => {
+  try {
+    await initializeDatabase();
+
+    res.json({
+      status: "ok",
+      database: "connected",
+      environment: isVercel ? "vercel" : "local",
+    });
+  } catch (error) {
+    console.error(
+      "[Health Check]",
+      error.message
+    );
+
+    res.status(503).json({
+      status: "unavailable",
+      database: "connection failed",
+    });
+  }
+});
+
+// ==========================================
+// API MIDDLEWARE
+// ==========================================
 
 app.use("/api", apiLimiter);
 
@@ -104,14 +173,21 @@ app.use("/api/auth/login", authLimiter);
 
 app.use("/api/auth/register", authLimiter);
 
-// ==========================================
-// HEALTH CHECK
-// ==========================================
+app.use("/api", async (req, res, next) => {
+  try {
+    await initializeDatabase();
+    next();
+  } catch (error) {
+    console.error(
+      "[Database Initialization]",
+      error.message
+    );
 
-app.get("/health", (req, res) => {
-  res.json({
-    status: "ok",
-  });
+    res.status(503).json({
+      message:
+        "Database temporarily unavailable. Please try again.",
+    });
+  }
 });
 
 // ==========================================
@@ -130,127 +206,86 @@ app.use("/api/analytics", analyticsRoutes);
 app.use("/api/goals", goalRoutes);
 app.use("/api/gamification", gamificationRoutes);
 
-// Error handling middleware
+// Error handling
 app.use(notFound);
 app.use(errorHandler);
 
-const port = Number(process.env.PORT) || 8000;
+// ==========================================
+// LOCAL BACKGROUND SCHEDULERS
+// ==========================================
+
+function startBackgroundWorkers() {
+  if (
+    process.env.REMINDER_SCHEDULER_ENABLED !== "false"
+  ) {
+    startReminderScheduler();
+  }
+
+  if (
+    process.env.MISSED_HABIT_REMINDER_ENABLED === "true"
+  ) {
+    startMissedHabitScheduler();
+  }
+
+  if (
+    process.env.MORNING_MOTIVATION_ENABLED === "true"
+  ) {
+    startMorningMotivationScheduler();
+  }
+
+  if (
+    process.env.CHALLENGE_SCHEDULER_ENABLED !== "false"
+  ) {
+    startChallengeScheduler();
+  }
+
+  startGamificationScheduler();
+
+  if (
+    process.env.EMAIL_REMINDER_ENABLED === "true"
+  ) {
+    if (
+      process.env.EMAIL_USER &&
+      process.env.EMAIL_PASS
+    ) {
+      startEmailDeliveryWorker();
+    } else {
+      console.warn(
+        "[Email Worker] Email credentials are missing."
+      );
+    }
+  }
+}
+
+function stopBackgroundWorkers() {
+  stopChallengeScheduler();
+  stopReminderScheduler();
+  stopMissedHabitScheduler();
+  stopMorningMotivationScheduler();
+  stopEmailDeliveryWorker();
+  stopGamificationScheduler();
+}
 
 // ==========================================
-// START APPLICATION
+// LOCAL SERVER STARTUP
 // ==========================================
 
 async function startServer() {
   try {
-    await connectDatabase();
-
-    // Initialize collections and indexes
-    await Promise.all([
-      Reminder.init(),
-      Notification.init(),
-      ReminderDelivery.init(),
-      Challenge.init(),
-      ChallengeParticipant.init(),
-      Achievement.init(),
-      GamificationState.init(),
-    ]);
+    await initializeDatabase();
 
     const server = app.listen(port, () => {
       console.log(
         `API listening on http://localhost:${port}`
       );
 
-      // ==========================================
-      // REMINDER SCHEDULER
-      // ==========================================
-
-      if (
-        process.env.REMINDER_SCHEDULER_ENABLED !== "false"
-      ) {
-        startReminderScheduler();
-      } else {
-        console.log(
-          "[Reminder Scheduler] Disabled by configuration."
-        );
-      }
-
-      // ==========================================
-      // MISSED HABIT SCHEDULER
-      // ==========================================
-
-      if (
-        process.env.MISSED_HABIT_REMINDER_ENABLED === "true"
-      ) {
-        startMissedHabitScheduler();
-      } else {
-        console.log(
-          "[Missed Habit Scheduler] Disabled by configuration."
-        );
-      }
-
-      // ==========================================
-      // MORNING MOTIVATION SCHEDULER
-      // ==========================================
-
-      if (
-        process.env.MORNING_MOTIVATION_ENABLED === "true"
-      ) {
-        startMorningMotivationScheduler();
-      } else {
-        console.log(
-          "[Morning Motivation] Disabled by configuration."
-        );
-      }
-
-      // ==========================================
-      // CHALLENGE SCHEDULER
-      // ==========================================
-
-      if (
-        process.env.CHALLENGE_SCHEDULER_ENABLED !== "false"
-      ) {
-        startChallengeScheduler();
-      } else {
-        console.log(
-          "[Challenge Scheduler] Disabled by configuration."
-        );
-      }
-
-      startGamificationScheduler();
-      // ==========================================
-      // EMAIL DELIVERY WORKER
-      // ==========================================
-
-      if (
-        process.env.EMAIL_REMINDER_ENABLED === "true"
-      ) {
-        if (
-          process.env.EMAIL_USER &&
-          process.env.EMAIL_PASS
-        ) {
-          startEmailDeliveryWorker();
-        } else {
-          console.warn(
-            "[Email Worker] Email credentials are missing."
-          );
-        }
-      } else {
-        console.log(
-          "[Email Worker] Disabled by configuration."
-        );
-      }
+      startBackgroundWorkers();
     });
-
-    // ==========================================
-    // GRACEFUL SHUTDOWN
-    // ==========================================
 
     let shuttingDown = false;
 
     const shutdown = (signal) => {
-      if (shuttingDown) {
-        return;
-      }
+      if (shuttingDown) return;
 
       shuttingDown = true;
 
@@ -258,13 +293,7 @@ async function startServer() {
         `${signal} received. Shutting down server...`
       );
 
-      // Stop all background schedulers
-      stopChallengeScheduler();
-      stopReminderScheduler();
-      stopMissedHabitScheduler();
-      stopMorningMotivationScheduler();
-      stopEmailDeliveryWorker();
-      stopGamificationScheduler();
+      stopBackgroundWorkers();
 
       const timeout = setTimeout(() => {
         process.exit(1);
@@ -285,7 +314,6 @@ async function startServer() {
     process.on("SIGTERM", () => {
       shutdown("SIGTERM");
     });
-
   } catch (error) {
     console.error(
       `Server startup failed: ${error.message}`
@@ -295,4 +323,10 @@ async function startServer() {
   }
 }
 
-startServer();
+// Start a persistent server only locally
+if (!isVercel) {
+  startServer();
+}
+
+// Export Express application for Vercel
+export default app;
