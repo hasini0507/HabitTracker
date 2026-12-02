@@ -285,8 +285,13 @@ export default function Friends() {
   // REAL-TIME FRIEND EVENTS
   // ==========================================
 
-  useEffect(() => {
-    const token = localStorage.getItem("token");
+useEffect(() => {
+  if (import.meta.env.PROD) {
+    setConnected(false);
+    return;
+  }
+
+  const token = localStorage.getItem("token");
 
     if (!token || !userId) return;
 
@@ -434,6 +439,133 @@ import.meta.env.VITE_API_URL ||
     }
   }, [data.friends, loading, closeChat]);
 
+    // ==========================================
+  // AUTOMATIC CHAT POLLING
+  // ==========================================
+
+  useEffect(() => {
+    if (!userId || !active?._id || chatLoading) return;
+
+    const friendId = id(active._id);
+    const version = chatVersion.current;
+
+    let cancelled = false;
+    let polling = false;
+
+    const controller = new AbortController();
+
+    const pollMessages = async () => {
+      if (
+        cancelled ||
+        polling ||
+        document.visibilityState !== "visible" ||
+        !navigator.onLine
+      ) {
+        return;
+      }
+
+      polling = true;
+
+      try {
+        const response = await api.get(
+          `/friends/messages/${friendId}`,
+          {
+            signal: controller.signal,
+            timeout: 10000,
+          }
+        );
+
+        if (
+          cancelled ||
+          version !== chatVersion.current ||
+          id(activeRef.current?._id) !== friendId
+        ) {
+          return;
+        }
+
+        const incoming = Array.isArray(response.data)
+          ? response.data
+          : [];
+
+        setMessages((old) => {
+          const merged = mergeMessages(old, incoming);
+
+          if (
+            JSON.stringify(old) === JSON.stringify(merged)
+          ) {
+            return old;
+          }
+
+          return merged;
+        });
+
+      } catch (err) {
+        if (cancelled || controller.signal.aborted) {
+          return;
+        }
+
+        if (
+          err.response?.status === 403 ||
+          err.response?.status === 404
+        ) {
+          closeChat();
+
+          setError(
+            "This conversation is no longer available."
+          );
+
+          void load();
+          return;
+        }
+
+        console.warn(
+          "Message polling failed:",
+          err.message
+        );
+
+      } finally {
+        polling = false;
+      }
+    };
+
+    void pollMessages();
+
+    const interval = setInterval(
+      pollMessages,
+      3000
+    );
+
+    window.addEventListener("focus", pollMessages);
+    window.addEventListener("online", pollMessages);
+
+    document.addEventListener(
+      "visibilitychange",
+      pollMessages
+    );
+
+    return () => {
+      cancelled = true;
+
+      controller.abort();
+
+      clearInterval(interval);
+
+      window.removeEventListener(
+        "focus",
+        pollMessages
+      );
+
+      window.removeEventListener(
+        "online",
+        pollMessages
+      );
+
+      document.removeEventListener(
+        "visibilitychange",
+        pollMessages
+      );
+    };
+  }, [userId, active?._id, chatLoading, closeChat, load]);
   // ==========================================
   // SCROLL TO LATEST MESSAGE
   // ==========================================
