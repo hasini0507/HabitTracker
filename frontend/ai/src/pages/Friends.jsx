@@ -291,8 +291,10 @@ export default function Friends() {
     if (!token || !userId) return;
 
     const base = (
-      import.meta.env.VITE_API_URL ||
-      "http://localhost:8000/api"
+import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? "https://habit-tracker-backend-blond.vercel.app/api"
+    : "http://localhost:8000/api")
     ).replace(/\/$/, "");
 
     const source = new EventSource(
