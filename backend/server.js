@@ -90,13 +90,18 @@ if (!process.env.JWT_SECRET) {
 
 app.use(securityHeaders);
 
-const allowedOrigins = (
-  process.env.CLIENT_URL ||
-  "http://localhost:5173"
-)
-  .split(",")
-  .map((url) => url.trim())
-  .filter(Boolean);
+const allowedOrigins = [
+  ...(
+    process.env.CLIENT_URL ||
+    "http://localhost:5173"
+  )
+    .split(",")
+    .map((url) => url.trim())
+    .filter(Boolean),
+
+  // Capacitor Android application
+  "https://localhost",
+];
 
 app.use(
   cors({
