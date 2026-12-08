@@ -210,7 +210,7 @@ async function processReminder(reminderId) {
       }
 
       // Determine user timezone
-      const timezone = user.timezone || "UTC";
+      const timezone = "Asia/Kolkata";
 
       const localScheduledTime =
         DateTime.fromJSDate(scheduledAt, {

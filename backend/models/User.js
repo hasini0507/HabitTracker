@@ -64,24 +64,13 @@ const userSchema = new mongoose.Schema(
     },
 
     timezone: {
-      type: String,
-      default: "UTC",
-      trim: true,
-      maxlength: 100,
-      validate: {
-        validator: function (value) {
-          try {
-            new Intl.DateTimeFormat("en-US", {
-              timeZone: value,
-            });
-            return true;
-          } catch {
-            return false;
-          }
-        },
-        message: "Invalid timezone.",
-      },
-    },
+  type: String,
+  default: "Asia/Kolkata",
+  trim: true,
+  maxlength: 100,
+  enum: ["Asia/Kolkata"],
+  required: true,
+},
 // JWT session security
 tokenVersion: {
   type: Number,

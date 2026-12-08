@@ -91,12 +91,13 @@ export async function register(req, res, next) {
       });
     }
 
-    const user = await User.create({
-      name: normalizedName,
-      email: normalizedEmail,
-      password,
-      avatar: normalizedName.charAt(0).toUpperCase(),
-    });
+const user = await User.create({
+  name: normalizedName,
+  email: normalizedEmail,
+  password,
+  avatar: normalizedName.charAt(0).toUpperCase(),
+  timezone: "Asia/Kolkata",
+});
 
     return authResponse(res, user, 201);
   } catch (error) {
@@ -269,30 +270,9 @@ export async function updateProfile(req, res, next) {
       req.user.avatarColor = avatarColor;
     }
 
-    // Update timezone
-    if (timezone !== undefined) {
-      if (
-        typeof timezone !== "string" ||
-        !timezone.trim() ||
-        timezone.trim().length > 100
-      ) {
-        return res.status(400).json({
-          message: "Invalid timezone.",
-        });
-      }
+   // Always use Indian Standard Time
+req.user.timezone = "Asia/Kolkata";
 
-      try {
-        new Intl.DateTimeFormat("en-US", {
-          timeZone: timezone.trim(),
-        });
-      } catch {
-        return res.status(400).json({
-          message: "Invalid timezone.",
-        });
-      }
-
-      req.user.timezone = timezone.trim();
-    }
 
     // Update morning motivation preference
     if (morningMotivation !== undefined) {

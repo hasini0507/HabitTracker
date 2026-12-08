@@ -5,7 +5,7 @@ export function calculateNextRunAt({
   time,
   frequency = "daily",
   daysOfWeek = [0, 1, 2, 3, 4, 5, 6],
-  timezone = "UTC",
+ timezone = "Asia/Kolkata",
   from = new Date(),
 }) {
   if (

@@ -31,19 +31,7 @@ const AVATAR_COLORS = [
   "#4f46e5",
 ];
 
-const TIMEZONES = [
-  "UTC",
-  "Asia/Kolkata",
-  "Asia/Dubai",
-  "Asia/Singapore",
-  "Asia/Tokyo",
-  "Europe/London",
-  "Europe/Paris",
-  "America/New_York",
-  "America/Chicago",
-  "America/Los_Angeles",
-  "Australia/Sydney",
-];
+const TIMEZONES = ["Asia/Kolkata"];
 
 const emptyPasswords = {
   currentPassword: "",
@@ -57,7 +45,7 @@ function profileFromUser(user) {
     username: user?.username || "",
     bio: user?.bio || "",
     avatarColor: user?.avatarColor || "#7c3aed",
-    timezone: user?.timezone || "UTC",
+    timezone: "Asia/Kolkata",
     morningMotivation: user?.morningMotivation ?? true,
   };
 }
@@ -326,14 +314,7 @@ const navigate = useNavigate();
 
   const avatarInitial =
     form.name.trim().charAt(0).toUpperCase() || "U";
-
-  const timezoneOptions = [
-    ...new Set([
-      ...TIMEZONES,
-      Intl.DateTimeFormat().resolvedOptions().timeZone,
-      form.timezone,
-    ].filter(Boolean)),
-  ];
+const timezoneOptions = TIMEZONES;
 
   const passwordFields = [
     {
@@ -634,19 +615,24 @@ const navigate = useNavigate();
               Timezone
             </label>
 
-            <select
-              id="timezone"
-              name="timezone"
-              className="input w-full"
-              value={form.timezone}
-              onChange={handleChange}
-            >
-              {timezoneOptions.map((timezone) => (
-                <option key={timezone} value={timezone}>
-                  {timezone}
-                </option>
-              ))}
-            </select>
+<select
+  id="timezone"
+  name="timezone"
+  className="input w-full cursor-not-allowed opacity-70"
+  value={form.timezone}
+  disabled
+>
+  {timezoneOptions.map((timezone) => (
+    <option key={timezone} value={timezone}>
+      {timezone}
+    </option>
+  ))}
+</select>
+
+<p className="mt-2 text-xs text-muted">
+  All habit reminders and daily notifications follow
+  Indian Standard Time (IST).
+</p>
 
             <p className="mt-2 text-xs text-muted">
               This preference will be used for future habit

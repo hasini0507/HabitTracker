@@ -297,7 +297,7 @@ export const createReminder = async (
     }
 
     const timezone =
-      req.user.timezone || "UTC";
+      "Asia/Kolkata";
 
     const nextRunAt = settings.enabled
       ? calculateNextRunAt({
@@ -380,7 +380,7 @@ export const updateReminder = async (
       ? calculateNextRunAt({
           ...settings,
           timezone:
-            req.user.timezone || "UTC",
+           "Asia/Kolkata",
         })
       : null;
 
@@ -463,7 +463,7 @@ export const toggleReminder = async (
           frequency: reminder.frequency,
           daysOfWeek: reminder.daysOfWeek,
           timezone:
-            req.user.timezone || "UTC",
+            "Asia/Kolkata",
         })
       : null;
 

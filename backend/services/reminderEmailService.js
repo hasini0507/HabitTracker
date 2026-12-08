@@ -45,7 +45,7 @@ export async function sendHabitReminderEmail({
     );
   }
 
-  const timezone = user.timezone || "UTC";
+const timezone = "Asia/Kolkata";
 
   const localTime = DateTime.fromJSDate(
     new Date(scheduledAt),
