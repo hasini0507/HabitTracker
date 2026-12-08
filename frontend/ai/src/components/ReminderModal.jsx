@@ -26,6 +26,13 @@ import {
 
 import { requestBrowserNotificationPermission } from "../utils/browserNotifications.js";
 
+import {
+  isAndroidApp,
+  initializeLocalNotifications,
+  checkExactAlarmPermission,
+  openExactAlarmSettings,
+} from "../services/localNotificationService.js";
+
 const DAYS = [
   { value: 0, label: "Sun" },
   { value: 1, label: "Mon" },
@@ -653,7 +660,7 @@ export default function ReminderModal({
                 />
 
                 <p className="text-xs text-muted mt-2">
-                  Timezone: {user?.timezone || "UTC"}
+                  Timezone: {user?.timezone || "Asia/Kolkata"}
                 </p>
               </div>
 
@@ -854,9 +861,13 @@ export default function ReminderModal({
                   <label className="glass rounded-xl p-3 flex items-center gap-3 cursor-pointer">
                     <Monitor size={20} className="text-orange-500 shrink-0" />
                     <div className="flex-1">
-                      <p className="text-sm font-medium">Browser notifications</p>
+                      <p className="text-sm font-medium">
+                        {isAndroidApp() ? "Offline phone notifications" : "Browser notifications"}
+                      </p>
                       <p className="text-xs text-muted">
-                        Show system alerts while the app is open. Also saved in notification history.
+                        {isAndroidApp()
+                          ? "Receive scheduled habit reminders even without internet."
+                          : "Show system alerts while the app is open. Also saved in notification history."}
                       </p>
                     </div>
                     <input
@@ -867,11 +878,34 @@ export default function ReminderModal({
                           updateChannel("browser", false);
                           return;
                         }
-                        const permission = await requestBrowserNotificationPermission();
-                        if (permission === "granted") {
-                          updateChannel("browser", true);
-                        } else {
-                          setError("Browser notifications unavailable or blocked. Check browser site permissions.");
+
+                        try {
+                          if (isAndroidApp()) {
+                            const granted = await initializeLocalNotifications();
+                            if (!granted) {
+                              setError("Please allow phone notifications in Android settings.");
+                              return;
+                            }
+
+                            const exactAllowed = await checkExactAlarmPermission();
+                            if (!exactAllowed) {
+                              setError("Allow alarms and reminders in Android settings, then enable this option again.");
+                              await openExactAlarmSettings();
+                              return;
+                            }
+
+                            updateChannel("browser", true);
+                            return;
+                          }
+
+                          const permission = await requestBrowserNotificationPermission();
+                          if (permission === "granted") {
+                            updateChannel("browser", true);
+                          } else {
+                            setError("Browser notifications unavailable or blocked. Check browser site permissions.");
+                          }
+                        } catch (err) {
+                          setError(err.message || "Unable to enable notifications.");
                         }
                       }}
                       className="w-4 h-4 accent-orange-500"
@@ -940,7 +974,7 @@ export default function ReminderModal({
                       </p>
 
                       <p className="text-xs text-muted mt-1">
-                        {user?.timezone || "UTC"}
+                        {user?.timezone || "Asia/Kolkata"}
                       </p>
                     </>
                   ) : (

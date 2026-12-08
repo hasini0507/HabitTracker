@@ -8,6 +8,12 @@ import { NotificationProvider } from "./context/NotificationContext.jsx";
 
 import BrowserNotificationBridge from "./components/BrowserNotificationBridge.jsx";
 
+import MobileNotificationBridge from "./components/MobileNotificationBridge.jsx";
+
+import {
+  isAndroidApp,
+} from "./services/localNotificationService.js";
+
 import "./index.css";
 import App from "./App.jsx";
 
@@ -17,8 +23,15 @@ createRoot(document.getElementById("root")).render(
       <ThemeProvider>
         <AuthProvider>
           <NotificationProvider>
-            <BrowserNotificationBridge />
+
+            {isAndroidApp() ? (
+              <MobileNotificationBridge />
+            ) : (
+              <BrowserNotificationBridge />
+            )}
+
             <App />
+
           </NotificationProvider>
         </AuthProvider>
       </ThemeProvider>
