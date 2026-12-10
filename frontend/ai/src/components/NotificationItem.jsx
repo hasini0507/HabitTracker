@@ -273,12 +273,12 @@ export default function NotificationItem({
         }`
       }
       className={`
-        relative rounded-xl border
+        relative w-full min-w-0 rounded-xl border
         transition-all duration-200
         ${
           compact
-            ? "p-3"
-            : "p-4 sm:p-5"
+            ? "p-2.5 sm:p-3"
+            : "p-3 sm:p-5"
         }
         ${
           isRead
@@ -293,7 +293,7 @@ export default function NotificationItem({
         }
       `}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-2 sm:gap-3">
         {/* Notification icon */}
         <div
           className={`
@@ -303,8 +303,8 @@ export default function NotificationItem({
             ${config.color}
             ${
               compact
-                ? "w-10 h-10"
-                : "w-12 h-12"
+                ? "w-8 h-8 sm:w-10 sm:h-10"
+                : "w-9 h-9 sm:w-12 sm:h-12"
             }
           `}
         >
@@ -332,11 +332,11 @@ export default function NotificationItem({
           <div className="flex items-start gap-2">
             <h3
               className={`
-                flex-1 break-words
+                flex-1 min-w-0 break-words [overflow-wrap:anywhere]
                 ${
                   compact
                     ? "text-sm"
-                    : "text-base"
+                    : "text-sm sm:text-base"
                 }
                 ${
                   isRead
@@ -366,7 +366,7 @@ export default function NotificationItem({
           <p
             className={`
               mt-1 text-muted
-              leading-relaxed break-words
+              leading-relaxed break-words [overflow-wrap:anywhere]
               whitespace-pre-wrap
               ${
                 compact
@@ -461,7 +461,7 @@ export default function NotificationItem({
                   disabled={disabled}
                   className="
                     inline-flex items-center
-                    gap-1.5 px-2 py-1.5
+                    justify-center gap-1.5 px-2 py-1.5 min-h-[44px] min-w-[44px]
                     rounded-lg
                     text-xs font-medium
                     text-orange-500
@@ -500,7 +500,7 @@ export default function NotificationItem({
                 }
                 className="
                   inline-flex items-center
-                  gap-1.5 px-2 py-1.5
+                  justify-center gap-1.5 px-2 py-1.5 min-h-[44px] min-w-[44px]
                   rounded-lg
                   text-xs text-muted
                   hover:text-orange-500
@@ -531,7 +531,7 @@ export default function NotificationItem({
                 aria-label="Delete notification"
                 className="
                   inline-flex items-center
-                  gap-1.5 px-2 py-1.5
+                  justify-center gap-1.5 px-2 py-1.5 min-h-[44px] min-w-[44px]
                   rounded-lg
                   text-xs text-muted
                   hover:text-red-400
@@ -550,7 +550,7 @@ export default function NotificationItem({
               {isRead && !compact && (
                 <span
                   className="
-                    ml-auto inline-flex
+                    sm:ml-auto inline-flex
                     items-center gap-1
                     text-xs text-muted
                   "
@@ -579,7 +579,7 @@ export default function NotificationItem({
 
               <div
                 className="
-                  flex items-center
+                  flex flex-wrap items-center
                   gap-2 mt-2
                 "
               >
@@ -588,7 +588,7 @@ export default function NotificationItem({
                   onClick={handleDelete}
                   disabled={disabled}
                   className="
-                    px-3 py-1.5 rounded-lg
+                    px-3 py-1.5 min-h-[44px] rounded-lg
                     bg-red-600 text-white
                     text-xs font-medium
                     hover:bg-red-700
@@ -608,7 +608,7 @@ export default function NotificationItem({
                   }}
                   disabled={disabled}
                   className="
-                    px-3 py-1.5 rounded-lg
+                    px-3 py-1.5 min-h-[44px] rounded-lg
                     text-xs text-muted
                     hover:bg-gray-500/10
                     disabled:opacity-50

@@ -222,12 +222,12 @@ function CreateChallengeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="challenge-modal-title"
-        className="card w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 bg-white dark:bg-[#1c1917]"
+        className="card w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-contain p-3 md:p-6 bg-white dark:bg-[#1c1917]"
       >
         <div className="flex items-center justify-between gap-3 mb-5">
           <div>
@@ -316,7 +316,7 @@ function CreateChallengeModal({
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
             <div>
               <label className="label">
                 Start date
@@ -356,7 +356,7 @@ function CreateChallengeModal({
             Challenge duration: {Math.max(0, duration)} days
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
             <div>
               <label className="label">
                 Target completions
@@ -466,7 +466,7 @@ function CreateChallengeModal({
             )}
           </div>
 
-          <div className="flex justify-end gap-3 pt-3">
+          <div className="flex flex-wrap justify-end gap-2 pt-3">
             <button
               type="button"
               className="btn-secondary"
@@ -549,7 +549,7 @@ function ChallengeLeaderboard({ board }) {
               </div>
 
               <div className="flex-1 min-w-0">
-                <div className="font-medium truncate">
+                <div className="font-medium break-words">
                   {entry.name || entry.username}
 
                   {entry.isYou && (
@@ -823,7 +823,7 @@ function ChallengeCard({
   );
 
   return (
-    <div className="card p-5 space-y-4">
+    <div className="card min-w-0 p-3 md:p-5 space-y-4">
       <div className="flex items-start gap-3">
         <div
           className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"
@@ -894,7 +894,7 @@ function ChallengeCard({
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
         <div className="glass rounded-xl p-3">
           <div className="flex items-center gap-2 text-xs text-muted">
             <Target size={14} />
@@ -1029,7 +1029,7 @@ function ChallengeCard({
           {friends.length ? (
             <div className="flex gap-2">
               <select
-                className="input flex-1 min-w-0"
+                className="input min-w-0 flex-1 min-w-0"
                 value={friendId}
                 onChange={(e) =>
                   setFriendId(e.target.value)
@@ -1281,7 +1281,7 @@ return (
     id="social-challenges"
     className="space-y-5 scroll-mt-24"
   >
-      <div className="card p-5">
+      <div className="card min-w-0 p-3 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
@@ -1324,7 +1324,7 @@ return (
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 mt-5">
+        <div className="grid grid-cols-3 gap-2 md:gap-3 mt-4 min-w-0">
           <div className="glass rounded-xl p-4 text-center">
             <div className="text-2xl font-semibold">
               {mine.length}
@@ -1396,7 +1396,7 @@ return (
           <Loader2 className="animate-spin text-brand-500" />
         </div>
       ) : visible.length ? (
-        <div className="grid xl:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-5 min-w-0">
           {visible.map((challenge) => (
             <ChallengeCard
               key={challenge._id}

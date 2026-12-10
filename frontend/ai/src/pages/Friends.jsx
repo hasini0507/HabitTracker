@@ -944,7 +944,7 @@ import.meta.env.VITE_API_URL ||
           className="mt-5 space-y-3"
         >
           <input
-            className="input"
+            className="input min-w-0"
             value={username}
             maxLength={24}
             onChange={(event) =>
@@ -993,7 +993,7 @@ import.meta.env.VITE_API_URL ||
   // ==========================================
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="w-full min-w-0 space-y-4 md:space-y-6 animate-fade-in">
 
       {/* PAGE HEADER */}
 
@@ -1067,8 +1067,8 @@ import.meta.env.VITE_API_URL ||
 
       {/* FRIEND SUMMARY */}
 
-      <div className="grid grid-cols-3 gap-3">
-        <div className="card p-4 text-center">
+      <div className="grid grid-cols-3 gap-2 md:gap-3 min-w-0">
+        <div className="card min-w-0 p-3 md:p-4 text-center">
           <div className="text-2xl font-semibold">
             {data.friends.length}
           </div>
@@ -1078,7 +1078,7 @@ import.meta.env.VITE_API_URL ||
           </div>
         </div>
 
-        <div className="card p-4 text-center">
+        <div className="card min-w-0 p-3 md:p-4 text-center">
           <div className="text-2xl font-semibold text-brand-500">
             {data.incoming.length}
           </div>
@@ -1088,7 +1088,7 @@ import.meta.env.VITE_API_URL ||
           </div>
         </div>
 
-        <div className="card p-4 text-center">
+        <div className="card min-w-0 p-3 md:p-4 text-center">
           <div className="text-2xl font-semibold">
             {data.outgoing.length}
           </div>
@@ -1101,7 +1101,7 @@ import.meta.env.VITE_API_URL ||
 
       {/* FIND FRIENDS */}
 
-      <section className="card p-5">
+      <section className="card min-w-0 p-3 md:p-5">
         <div className="flex items-center gap-2">
           <Search
             size={18}
@@ -1159,7 +1159,7 @@ import.meta.env.VITE_API_URL ||
                 <Avatar person={person} />
 
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate">
+                  <div className="font-medium break-words">
                     {person.name}
                   </div>
 
@@ -1219,11 +1219,11 @@ import.meta.env.VITE_API_URL ||
 
       {/* FRIENDS AND REQUESTS */}
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-5 min-w-0">
 
         {/* MY FRIENDS */}
 
-        <section className="card p-5">
+        <section className="card min-w-0 p-3 md:p-5">
           <div className="flex items-center gap-2">
             <Users size={18} />
 
@@ -1250,7 +1250,7 @@ import.meta.env.VITE_API_URL ||
                   <Avatar person={friend} />
 
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium truncate">
+                    <div className="font-medium break-words">
                       {friend.name}
                     </div>
 
@@ -1302,7 +1302,7 @@ import.meta.env.VITE_API_URL ||
 
         {/* FRIEND REQUESTS */}
 
-        <section className="card p-5">
+        <section className="card min-w-0 p-3 md:p-5">
           <div className="flex items-center gap-2">
             <UserPlus size={18} />
 
@@ -1346,7 +1346,7 @@ import.meta.env.VITE_API_URL ||
                         <Avatar person={person} />
 
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium truncate">
+                          <div className="font-medium break-words">
                             {person.name}
                           </div>
 
@@ -1405,7 +1405,7 @@ import.meta.env.VITE_API_URL ||
                         <Avatar person={person} />
 
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium truncate">
+                          <div className="font-medium break-words">
                             {person.name}
                           </div>
 
@@ -1443,7 +1443,7 @@ import.meta.env.VITE_API_URL ||
 
       {/* WEEKLY LEADERBOARD */}
 
-      <section className="card p-5">
+      <section className="card min-w-0 p-3 md:p-5">
         <div className="flex flex-wrap justify-between gap-3">
           <div>
             <h2 className="font-medium">
@@ -1501,7 +1501,7 @@ import.meta.env.VITE_API_URL ||
 
               <Avatar person={entry} />
 
-              <div className="flex-1 font-medium">
+              <div className="flex-1 min-w-0 break-words font-medium">
                 {entry.username
                   ? `@${entry.username}`
                   : entry.name}
@@ -1528,7 +1528,7 @@ import.meta.env.VITE_API_URL ||
       {/* CHAT SECTION */}
 
       {active && (
-        <section className="card p-5">
+        <section className="card min-w-0 p-3 md:p-5">
           <div className="flex items-center gap-3 border-b divider pb-3">
             <Avatar person={active} />
 
@@ -1551,7 +1551,7 @@ import.meta.env.VITE_API_URL ||
             </button>
           </div>
 
-          <div className="h-72 overflow-y-auto py-4 space-y-3">
+          <div className="h-[min(45dvh,288px)] overflow-y-auto overscroll-contain py-4 space-y-3">
             {chatLoading ? (
               <div className="flex justify-center py-12">
                 <Loader2 className="animate-spin text-brand-500" />
@@ -1571,7 +1571,7 @@ import.meta.env.VITE_API_URL ||
                     }`}
                   >
                     <div
-                      className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
+                      className={`min-w-0 max-w-[88%] md:max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
                         isMine
                           ? "bg-brand-500 text-white"
                           : "glass"
@@ -1601,11 +1601,11 @@ import.meta.env.VITE_API_URL ||
           </div>
 
           <form
-            className="flex gap-2"
+            className="flex gap-2 min-w-0"
             onSubmit={send}
           >
             <input
-              className="input"
+              className="input min-w-0"
               value={draft}
               maxLength={2000}
               onChange={(event) =>

@@ -338,10 +338,10 @@ const timezoneOptions = TIMEZONES;
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 pb-10">
+    <div className="mx-auto w-full min-w-0 max-w-5xl space-y-4 md:space-y-6 pb-4 md:pb-10">
       {/* Page heading */}
       <div>
-        <h1 className="text-3xl font-bold">
+        <h1 className="text-2xl md:text-3xl font-bold">
           My Profile
         </h1>
 
@@ -352,10 +352,10 @@ const timezoneOptions = TIMEZONES;
       </div>
 
       {/* Profile header */}
-      <div className="card p-6 sm:p-8">
+      <div className="card min-w-0 p-4 sm:p-8">
         <div className="flex flex-col items-center gap-5 sm:flex-row">
           <div
-            className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full text-4xl font-bold text-white shadow-lg"
+            className="flex h-16 w-16 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-full text-4xl font-bold text-white shadow-lg"
             style={{ backgroundColor: form.avatarColor }}
           >
             {avatarInitial}
@@ -397,7 +397,7 @@ const timezoneOptions = TIMEZONES;
         className="space-y-6"
       >
         {/* Personal information */}
-        <section className="card space-y-5 p-6">
+        <section className="card min-w-0 space-y-4 md:space-y-5 p-3 md:p-6">
           <div className="flex items-center gap-3">
             <User size={22} className="text-violet-500" />
 
@@ -412,7 +412,7 @@ const timezoneOptions = TIMEZONES;
             </div>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:gap-5 md:grid-cols-2 min-w-0">
             <div>
               <label className="label" htmlFor="name">
                 Full name
@@ -502,7 +502,7 @@ const timezoneOptions = TIMEZONES;
         </section>
 
         {/* Avatar customization */}
-        <section className="card space-y-5 p-6">
+        <section className="card min-w-0 space-y-4 md:space-y-5 p-3 md:p-6">
           <div className="flex items-center gap-3">
             <Palette
               size={22}
@@ -565,7 +565,7 @@ const timezoneOptions = TIMEZONES;
         </section>
 
         {/* Preferences */}
-        <section className="card space-y-5 p-6">
+        <section className="card min-w-0 space-y-4 md:space-y-5 p-3 md:p-6">
           <div className="flex items-center gap-3">
             <Bell size={22} className="text-violet-500" />
 
@@ -643,7 +643,7 @@ const timezoneOptions = TIMEZONES;
 
         <Feedback feedback={profileFeedback} />
 
-        <div className="flex justify-end">
+        <div className="flex justify-end [&>button]:w-full sm:[&>button]:w-auto">
           <button
             type="submit"
             disabled={saving}
@@ -661,7 +661,7 @@ const timezoneOptions = TIMEZONES;
       </form>
 
       {/* Account security */}
-      <section className="card space-y-5 p-6">
+      <section className="card min-w-0 space-y-4 md:space-y-5 p-3 md:p-6">
         <div className="flex items-center gap-3">
           <LockKeyhole
             size={22}
@@ -746,7 +746,7 @@ const timezoneOptions = TIMEZONES;
 
           <Feedback feedback={passwordFeedback} />
 
-          <div className="flex justify-end">
+          <div className="flex justify-end [&>button]:w-full sm:[&>button]:w-auto">
             <button
               type="submit"
               disabled={changingPassword}

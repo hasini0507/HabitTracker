@@ -41,20 +41,20 @@ function SummaryCard({
   color = "text-orange-500",
 }) {
   return (
-    <div className="card p-5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm text-muted">
+    <div className="card min-w-0 p-3 md:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[11px] md:text-sm text-muted leading-tight">
           {label}
         </span>
 
-        <Icon size={21} className={color} />
+        <Icon size={18} className={`${color} shrink-0`} />
       </div>
 
-      <div className="text-3xl font-bold mt-3">
+      <div className="text-xl md:text-3xl font-bold mt-2 md:mt-3">
         {value}
       </div>
 
-      <div className="text-xs text-muted mt-2">
+      <div className="text-xs text-muted mt-1.5 md:mt-2 break-words">
         {description}
       </div>
     </div>
@@ -67,13 +67,13 @@ function Comparison({ value }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 ${
+      className={`inline-flex items-start gap-1 ${
         positive
           ? "text-emerald-500"
           : "text-rose-500"
       }`}
     >
-      <Icon size={14} />
+      <Icon size={14} className="shrink-0" />
       {positive ? "+" : ""}
       {value} pp vs previous period
     </span>
@@ -178,7 +178,7 @@ export default function Stats() {
   const comparison = analytics?.comparison;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="w-full min-w-0 space-y-4 md:space-y-6 animate-fade-in">
 
       {/* Header */}
 
@@ -193,12 +193,12 @@ export default function Stats() {
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
           <button
             type="button"
             disabled={loading}
             onClick={() => setRefreshKey((key) => key + 1)}
-            className="card px-3 py-2 flex items-center gap-2 text-sm"
+            className="card min-h-[44px] px-3 py-2 flex items-center justify-center gap-2 text-sm"
           >
             <RefreshCw
               size={16}
@@ -221,7 +221,7 @@ export default function Stats() {
 
       {/* Date filters */}
 
-      <div className="card p-4 space-y-4">
+      <div className="card min-w-0 p-3 md:p-4 space-y-3 md:space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <CalendarDays size={18} className="text-orange-500" />
 
@@ -230,7 +230,7 @@ export default function Stats() {
               key={period.value}
               type="button"
               onClick={() => selectPeriod(period.value)}
-              className={`px-4 py-2 rounded-lg text-sm transition ${
+              className={`min-h-[44px] px-3 md:px-4 py-2 rounded-lg text-xs md:text-sm transition ${
                 !customMode && days === period.value
                   ? "bg-orange-500 text-white"
                   : "bg-gray-500/10 hover:bg-gray-500/20"
@@ -247,7 +247,7 @@ export default function Stats() {
               setStart(analytics?.period.start || "");
               setEnd(analytics?.period.end || "");
             }}
-            className={`px-4 py-2 rounded-lg text-sm ${
+            className={`min-h-[44px] px-3 md:px-4 py-2 rounded-lg text-xs md:text-sm ${
               customMode
                 ? "bg-orange-500 text-white"
                 : "bg-gray-500/10"
@@ -260,9 +260,9 @@ export default function Stats() {
         {customMode && (
           <form
             onSubmit={applyCustomRange}
-            className="flex flex-wrap items-end gap-3"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-end gap-3 min-w-0"
           >
-            <div>
+            <div className="min-w-0">
               <label className="label">Start date</label>
               <input
                 type="date"
@@ -273,7 +273,7 @@ export default function Stats() {
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="label">End date</label>
               <input
                 type="date"
@@ -310,7 +310,7 @@ export default function Stats() {
       {/* Error and loading */}
 
       {error && (
-        <div className="card p-5 flex items-center gap-3 text-rose-500">
+        <div className="card min-w-0 p-3 md:p-5 flex items-center gap-3 text-rose-500">
           <AlertCircle size={20} />
           <span className="text-sm">{error}</span>
 
@@ -329,7 +329,7 @@ export default function Stats() {
         <>
           {/* Summary cards */}
 
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 md:gap-4 min-w-0">
             <SummaryCard
               icon={Target}
               label="Completion Rate"
@@ -368,7 +368,7 @@ export default function Stats() {
           {/* Empty state */}
 
           {!analytics.perHabit.length ? (
-            <div className="card p-10 text-center">
+            <div className="card p-6 md:p-10 text-center">
               <BarChart3
                 size={44}
                 className="mx-auto mb-4 text-orange-500"
@@ -386,7 +386,7 @@ export default function Stats() {
             <>
               {/* Daily performance */}
 
-              <div className="card p-5">
+              <div className="card min-w-0 p-3 md:p-5">
                 <h2 className="font-semibold">
                   Daily Activity
                 </h2>
@@ -395,9 +395,9 @@ export default function Stats() {
                   Habit completions across the selected period.
                 </p>
 
-                <div className="overflow-x-auto">
+                <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
                   <div
-                    className="flex items-end gap-1 h-48"
+                    className="flex items-end gap-1 h-36 md:h-48"
                     style={{
                       minWidth: Math.max(
                         280,
@@ -408,7 +408,7 @@ export default function Stats() {
                     {analytics.daily.map((day) => (
                       <div
                         key={day.date}
-                        className="flex-1 h-full flex flex-col justify-end"
+                        className="flex-1 min-w-0 h-full flex flex-col justify-end"
                         title={`${day.date}: ${day.completed} completions`}
                       >
                         <div
@@ -423,7 +423,7 @@ export default function Stats() {
                   </div>
                 </div>
 
-                <div className="flex justify-between text-xs text-muted mt-3">
+                <div className="flex flex-wrap justify-between gap-2 text-xs text-muted mt-3">
                   <span>
                     {format(
                       parseISO(analytics.period.start),
@@ -442,11 +442,13 @@ export default function Stats() {
 
               {/* Heatmap */}
 
-              <ActivityHeatmap data={analytics.heatmap} />
+              <div className="min-w-0 max-w-full">
+                <ActivityHeatmap data={analytics.heatmap} />
+              </div>
 
               {/* Charts */}
 
-              <div className="grid lg:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-5 min-w-0">
                 <WeeklyBarChart
                   data={weekly}
                   title="Completions by Weekday"
@@ -465,7 +467,7 @@ export default function Stats() {
 
               {/* Habit comparison */}
 
-              <div className="card p-5">
+              <div className="card min-w-0 p-3 md:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                   <div className="flex items-center gap-2">
                     <Trophy
@@ -479,7 +481,7 @@ export default function Stats() {
                   </div>
 
                   <select
-                    className="input max-w-[190px]"
+                    className="input w-full sm:max-w-[190px]"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
                   >
@@ -505,7 +507,7 @@ export default function Stats() {
                   {sortedHabits.map((habit, index) => (
                     <div key={habit.habitId}>
                       <div className="flex items-center justify-between gap-3 mb-2">
-                        <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex flex-1 items-center gap-2 md:gap-3 min-w-0">
                           <span className="text-xs text-muted">
                             #{index + 1}
                           </span>
@@ -517,11 +519,11 @@ export default function Stats() {
                           />
 
                           <div className="min-w-0">
-                            <div className="font-medium text-sm truncate">
+                            <div className="font-medium text-sm break-words">
                               {habit.name}
                             </div>
 
-                            <div className="text-xs text-muted capitalize">
+                            <div className="text-xs text-muted capitalize break-words">
                               {habit.category} · {habit.frequency}
                             </div>
                           </div>
@@ -554,7 +556,7 @@ export default function Stats() {
                         />
                       </div>
 
-                      <div className="flex flex-wrap gap-4 mt-2 text-xs text-muted">
+                      <div className="flex flex-wrap gap-2 md:gap-4 mt-2 text-xs text-muted">
                         <span className="flex items-center gap-1">
                           <Flame
                             size={13}

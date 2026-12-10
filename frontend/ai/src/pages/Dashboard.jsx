@@ -231,40 +231,49 @@ export default function Dashboard() {
   if (loading) return <LoadingSpinner full />;
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
-            Hey {user?.name?.split(" ")[0]} 👋
-          </h1>
-          <p className="text-sm text-muted mt-0.5">
-            {new Date().toLocaleDateString(undefined, {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            })}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            className="btn-secondary"
-            onClick={() => setSuggestOpen(true)}
-          >
-            <Sparkles size={14} />
-            <span className="hidden sm:inline">Suggest a habit</span>
-          </button>
-          <button
-            className="btn-primary"
-            onClick={() => {
-              setEditing(null);
-              setFormOpen(true);
-            }}
-          >
-            <Plus size={14} />
-            New habit
-          </button>
-        </div>
-      </div>
+   <div className="w-full min-w-0 space-y-4 md:space-y-6 animate-fade-in">
+<div className="flex flex-wrap items-center justify-between gap-3">
+
+  <div className="min-w-0 flex-1">
+    <h1 className="text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight">
+      Hey {user?.name?.split(" ")[0]} 👋
+    </h1>
+
+    <p className="text-xs md:text-sm text-muted mt-1">
+      {new Date().toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      })}
+    </p>
+  </div>
+
+  <div className="flex shrink-0 items-center gap-1.5">
+
+    <button
+      className="btn-secondary whitespace-nowrap"
+      onClick={() => setSuggestOpen(true)}
+      aria-label="Suggest a habit"
+    >
+      <Sparkles size={15} />
+      <span className="hidden sm:inline">
+        Suggest a habit
+      </span>
+    </button>
+
+    <button
+      className="btn-primary whitespace-nowrap"
+      onClick={() => {
+        setEditing(null);
+        setFormOpen(true);
+      }}
+    >
+      <Plus size={15} />
+      New habit
+    </button>
+
+  </div>
+</div>
 
       <MorningMotivation />
 
@@ -296,7 +305,7 @@ export default function Dashboard() {
 
       <DashboardXP />
 
-      <div className="card p-5">
+      <div className="card min-w-0 p-3 md:p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-sm font-medium">Today's habits</div>
@@ -352,14 +361,24 @@ export default function Dashboard() {
 
       <AIWeeklyReport />
 
-      <div className="grid lg:grid-cols-12 gap-5">
-        <div className="col-span-8">
-          <WeeklyGrid habits={habits} logsByHabit={weekLogsByHabit} />
-        </div>
-        <div className="col-span-4">
-          <HeatmapChart data={heatmap} />
-        </div>
-      </div>
+ <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 min-w-0">
+
+  <div className="min-w-0 lg:col-span-8">
+    <div className="responsive-scroll">
+      <WeeklyGrid
+        habits={habits}
+        logsByHabit={weekLogsByHabit}
+      />
+    </div>
+  </div>
+
+  <div className="min-w-0 lg:col-span-4">
+    <div className="responsive-scroll">
+      <HeatmapChart data={heatmap} />
+    </div>
+  </div>
+
+</div>
 
       <Modal
         open={formOpen}

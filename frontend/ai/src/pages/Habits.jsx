@@ -161,7 +161,7 @@ export default function Habits() {
   if (loading) return <LoadingSpinner full />;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="w-full min-w-0 space-y-4 md:space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
@@ -171,13 +171,13 @@ export default function Habits() {
             Manage every habit you've ever created.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2">
           <button
             className="btn-secondary"
             onClick={() => setSuggestOpen(true)}
           >
             <Sparkles size={14} />
-            <span className="hidden sm:inline">Suggest</span>
+            <span>AI Suggest</span>
           </button>
           <button
             className="btn-primary"
@@ -201,7 +201,7 @@ export default function Habits() {
         </div>
       )}
 
-      <div className="card p-4">
+      <div className="card min-w-0 p-3 md:p-4">
         <div className="flex flex-col md:flex-row gap-3 md:items-center">
           <div className="relative flex-1">
             <Search
@@ -225,7 +225,7 @@ export default function Habits() {
               <option key={c}>{c}</option>
             ))}
           </select>
-          <div className="inline-flex rounded-xl glass overflow-hidden text-sm">
+          <div className="grid grid-cols-2 md:inline-flex rounded-xl glass overflow-hidden text-xs md:text-sm">
             <button
               onClick={() => setShowArchived(false)}
               className={`px-3.5 py-2.5 font-medium transition ${
@@ -278,111 +278,171 @@ export default function Habits() {
           )}
         </div>
       ) : (
-        <div className="space-y-2">
-          {filtered.map((h) => {
-            const keys = logsByHabit[h._id] || [];
-            const { current, longest } = streakFromKeys(keys);
-            return (
-              <div
-                key={h._id}
-                className={`card p-4 flex items-center gap-4 ${
-                  h.isArchived ? "opacity-70" : ""
-                }`}
-              >
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0"
-                  style={{ background: `${h.color}26`, color: h.color }}
-                >
-                  <HabitIcon icon={h.icon} size={21} />
-                </div>
+       <div className="space-y-3">
+  {filtered.map((h) => {
+    const keys = logsByHabit[h._id] || [];
+    const { current, longest } = streakFromKeys(keys);
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <div className="font-medium truncate">{h.name}</div>
-                    <span className="chip">{h.category}</span>
-                    <span className="chip">{h.frequency}</span>
-                    {h.isArchived && (
-                      <span className="chip bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                        Archived
-                      </span>
-                    )}
-                  </div>
-                  {h.description && (
-                    <div className="text-sm text-muted truncate mt-0.5">
-                      {h.description}
-                    </div>
-                  )}
-                  {!h.isArchived && (
-                    <div className="mt-2">
-                      <ReminderBadge
-                        reminder={remindersByHabit[h._id] || null}
-                        timezone={user?.timezone || "UTC"}
-                        compact
-                        loading={remindersLoading}
-                        disabled={Boolean(reminderError)}
-                        onClick={() => setSelectedHabit(h)}
-                      />
-                    </div>
-                  )}
-                </div>
+    return (
+      <div
+        key={h._id}
+        className={`card min-w-0 p-3 md:p-4 ${
+          h.isArchived ? "opacity-70" : ""
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
 
-                <div className="hidden sm:flex items-center gap-4 text-sm">
-                  <div
-                    className="flex items-center gap-1"
-                    title="Current streak"
-                  >
-                    <Flame
-                      size={14}
-                      className={current > 0 ? "text-orange-500" : "text-faint"}
-                    />
-                    <span className="font-medium">{current}</span>
-                  </div>
-                  <div
-                    className="flex items-center gap-1"
-                    title="Longest streak"
-                  >
-                    <Trophy size={14} className="text-amber-500" />
-                    <span className="font-medium">{longest}</span>
-                  </div>
-                  <div className="text-muted text-xs hidden md:block">
-                    {keys.length} total
-                  </div>
-                </div>
+          {/* Habit information */}
+          <div className="flex flex-1 min-w-0 items-start gap-3">
 
-                <div className="flex items-center gap-1">
-                  <button
-                    className="btn-ghost p-2"
-                    onClick={() => {
-                      setEditing(h);
-                      setFormOpen(true);
-                    }}
-                    title="Edit"
-                  >
-                    <Pencil size={16} />
-                  </button>
-                  <button
-                    className="btn-ghost p-2"
-                    onClick={() => archive(h)}
-                    title={h.isArchived ? "Unarchive" : "Archive"}
-                  >
-                    {h.isArchived ? (
-                      <ArchiveRestore size={16} />
-                    ) : (
-                      <Archive size={16} />
-                    )}
-                  </button>
-                  <button
-                    className="btn-ghost p-2 text-rose-500 hover:bg-rose-500/10 hover:text-rose-400"
-                    onClick={() => setDeleteTarget(h)}
-                    title="Delete"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
+            <div
+              className="w-10 h-10 md:w-11 md:h-11 rounded-xl flex items-center justify-center shrink-0"
+              style={{
+                background: `${h.color}26`,
+                color: h.color,
+              }}
+            >
+              <HabitIcon icon={h.icon} size={20} />
+            </div>
+
+            <div className="flex-1 min-w-0">
+
+              <div className="font-medium text-sm md:text-base break-words">
+                {h.name}
               </div>
-            );
-          })}
+
+              <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+
+                <span className="chip text-[10px] md:text-xs">
+                  {h.category}
+                </span>
+
+                <span className="chip text-[10px] md:text-xs">
+                  {h.frequency}
+                </span>
+
+                {h.isArchived && (
+                  <span className="chip bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                    Archived
+                  </span>
+                )}
+
+              </div>
+
+              {h.description && (
+                <div className="text-xs md:text-sm text-muted mt-2 break-words">
+                  {h.description}
+                </div>
+              )}
+
+              {!h.isArchived && (
+                <div className="mt-2 min-w-0">
+                  <ReminderBadge
+                    reminder={remindersByHabit[h._id] || null}
+                    timezone={user?.timezone || "UTC"}
+                    compact
+                    loading={remindersLoading}
+                    disabled={Boolean(reminderError)}
+                    onClick={() => setSelectedHabit(h)}
+                  />
+                </div>
+              )}
+
+            </div>
+
+          </div>
+
+          {/* Streaks and actions */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t divider sm:border-0 sm:pt-0 sm:shrink-0">
+
+            <div className="flex items-center gap-3 text-xs">
+
+              <div
+                className="flex items-center gap-1"
+                title="Current streak"
+              >
+                <Flame
+                  size={15}
+                  className={
+                    current > 0
+                      ? "text-orange-500"
+                      : "text-faint"
+                  }
+                />
+
+                <span className="font-medium">
+                  {current}
+                </span>
+              </div>
+
+              <div
+                className="flex items-center gap-1"
+                title="Longest streak"
+              >
+                <Trophy
+                  size={15}
+                  className="text-amber-500"
+                />
+
+                <span className="font-medium">
+                  {longest}
+                </span>
+              </div>
+
+              <div className="text-muted hidden lg:block">
+                {keys.length} total
+              </div>
+
+            </div>
+
+            <div className="flex items-center gap-1">
+
+              <button
+                type="button"
+                className="w-[44px] h-[44px] rounded-lg flex items-center justify-center text-soft hover:bg-[var(--surface-hover)]"
+                onClick={() => {
+                  setEditing(h);
+                  setFormOpen(true);
+                }}
+                title="Edit"
+                aria-label="Edit habit"
+              >
+                <Pencil size={16} />
+              </button>
+
+              <button
+                type="button"
+                className="w-[44px] h-[44px] rounded-lg flex items-center justify-center text-soft hover:bg-[var(--surface-hover)]"
+                onClick={() => archive(h)}
+                title={h.isArchived ? "Unarchive" : "Archive"}
+                aria-label={h.isArchived ? "Unarchive habit" : "Archive habit"}
+              >
+                {h.isArchived ? (
+                  <ArchiveRestore size={16} />
+                ) : (
+                  <Archive size={16} />
+                )}
+              </button>
+
+              <button
+                type="button"
+                className="w-[44px] h-[44px] rounded-lg flex items-center justify-center text-rose-500 hover:bg-rose-500/10"
+                onClick={() => setDeleteTarget(h)}
+                title="Delete"
+                aria-label="Delete habit"
+              >
+                <Trash2 size={16} />
+              </button>
+
+            </div>
+
+          </div>
+
         </div>
+      </div>
+    );
+  })}
+</div>
       )}
 
       <Modal

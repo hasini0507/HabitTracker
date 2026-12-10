@@ -154,11 +154,11 @@ export default function GoalDashboard() {
         );
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-4 md:space-y-5">
 
       {/* Header */}
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
 
         <div>
           <h3 className="text-lg font-semibold">
@@ -175,7 +175,7 @@ export default function GoalDashboard() {
           disabled={loading || busy}
           onClick={loadGoals}
           aria-label="Refresh goals"
-          className="p-2 rounded-lg bg-orange-500/10 text-orange-500"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0 p-2 rounded-lg bg-orange-500/10 text-orange-500"
         >
           <RefreshCw
             size={18}
@@ -189,7 +189,7 @@ export default function GoalDashboard() {
 
       {/* Summary */}
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-1.5 md:gap-3">
 
         {[
           ["Active", "active"],
@@ -198,9 +198,9 @@ export default function GoalDashboard() {
         ].map(([label, status]) => (
           <div
             key={status}
-            className="glass rounded-xl p-3 text-center"
+            className="glass min-w-0 rounded-xl p-1.5 md:p-3 text-center break-words"
           >
-            <p className="text-2xl font-bold text-orange-500">
+            <p className="text-lg md:text-2xl font-bold text-orange-500">
               {
                 goals.filter(
                   (goal) => goal.status === status
@@ -230,7 +230,7 @@ export default function GoalDashboard() {
             key={status}
             type="button"
             onClick={() => setFilter(status)}
-            className={`px-3 py-2 rounded-lg text-sm capitalize ${
+            className={`px-3 py-2 min-h-[44px] rounded-lg text-sm capitalize ${
               filter === status
                 ? "bg-orange-500 text-white"
                 : "bg-gray-500/10"
@@ -289,15 +289,15 @@ export default function GoalDashboard() {
           return (
             <div
               key={goal._id}
-              className="glass rounded-2xl p-5 space-y-5"
+              className="glass min-w-0 rounded-2xl p-3 md:p-5 min-w-0 space-y-4 md:space-y-5"
             >
 
               {/* Goal title */}
 
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
 
-                <div>
-                  <h3 className="text-lg font-semibold break-words">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base md:text-lg font-semibold [overflow-wrap:anywhere]">
                     {goal.goal}
                   </h3>
 
@@ -336,7 +336,7 @@ export default function GoalDashboard() {
                     Habit Plan Progress
                   </span>
 
-                  <span className="text-2xl font-bold text-orange-500">
+                  <span className="text-lg md:text-2xl font-bold text-orange-500">
                     {progress.progress || 0}%
                   </span>
 
@@ -379,7 +379,7 @@ export default function GoalDashboard() {
                 ].map(([label, value]) => (
                   <div
                     key={label}
-                    className="bg-gray-500/5 rounded-xl p-3"
+                    className="bg-gray-500/5 min-w-0 rounded-xl p-2 md:p-3"
                   >
                     <p className="text-xl font-semibold">
                       {value}
@@ -395,7 +395,7 @@ export default function GoalDashboard() {
 
               {/* Dates */}
 
-              <div className="flex items-center gap-2 text-xs text-muted">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 <CalendarDays size={16} />
 
                 {goal.startDate}
@@ -427,7 +427,7 @@ export default function GoalDashboard() {
                       className="space-y-2"
                     >
 
-                      <div className="flex items-center justify-between gap-2 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-sm [overflow-wrap:anywhere]">
 
                         <span>
                           {habit.name}
@@ -496,7 +496,7 @@ export default function GoalDashboard() {
                           "completed"
                         )
                       }
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 text-emerald-500 text-sm"
+                      className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-lg bg-emerald-500/10 text-emerald-500 text-sm"
                     >
                       <Flag size={16} />
                       Mark Completed
@@ -511,7 +511,7 @@ export default function GoalDashboard() {
                           "abandoned"
                         )
                       }
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-500/10 text-sm"
+                      className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-lg bg-gray-500/10 text-sm"
                     >
                       <XCircle size={16} />
                       Abandon
@@ -525,7 +525,7 @@ export default function GoalDashboard() {
                   onClick={() =>
                     removeGoal(goal._id)
                   }
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-rose-500/10 text-rose-500 text-sm"
+                  className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-lg bg-rose-500/10 text-rose-500 text-sm"
                 >
                   <Trash2 size={16} />
                   Delete

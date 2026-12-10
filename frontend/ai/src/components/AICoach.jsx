@@ -235,7 +235,7 @@ async function runAction(action) {
   // ==========================================
 
   return (
-    <section className="card p-5 md:p-6 space-y-5">
+    <section className="card min-w-0 p-3 md:p-6 space-y-4 md:space-y-5">
 
       {/* Header */}
 
@@ -259,7 +259,7 @@ async function runAction(action) {
 
       {/* Navigation */}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 min-[380px]:grid-cols-3 lg:flex lg:flex-wrap gap-2">
 
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
@@ -271,7 +271,7 @@ async function runAction(action) {
               setResult(null);
               setError("");
             }}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition ${
+            className={`flex min-w-0 min-h-[44px] items-center justify-center gap-1.5 px-2 md:px-3 py-2 rounded-lg text-xs md:text-sm transition ${
               tab === id
                 ? "bg-orange-500 text-white"
                 : "bg-gray-500/10 hover:bg-gray-500/20"
@@ -314,7 +314,7 @@ async function runAction(action) {
             type="button"
             disabled={loading}
             onClick={generateCoaching}
-            className="btn-primary flex items-center gap-2"
+            className="btn-primary w-full sm:w-auto flex items-center justify-center gap-2"
           >
             <Sparkles size={16} />
 
@@ -505,7 +505,7 @@ async function runAction(action) {
           <button
             type="submit"
             disabled={loading || !goal.trim()}
-            className="btn-primary flex items-center gap-2"
+            className="btn-primary w-full sm:w-auto flex items-center justify-center gap-2"
           >
             {loading ? (
               <Loader2
@@ -661,7 +661,7 @@ async function runAction(action) {
 
                 {/* History header */}
 
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
 
                   <div className="min-w-0">
 
@@ -687,7 +687,7 @@ async function runAction(action) {
 
                   {/* Save and delete buttons */}
 
-                  <div className="flex gap-3 shrink-0">
+                  <div className="flex gap-2 shrink-0">
 
                     <button
                       type="button"
@@ -814,7 +814,7 @@ async function runAction(action) {
         >
 
           <input
-            className="input flex-1"
+            className="input min-w-0 flex-1"
             placeholder="Ask your AI coach..."
             aria-label="Ask your AI coach"
             value={question}

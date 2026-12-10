@@ -84,11 +84,11 @@ function StatCard({
   background,
 }) {
   return (
-    <div className="card p-4 sm:p-5">
-      <div className="flex items-center gap-3">
+    <div className="card min-w-0 p-3 sm:p-5">
+      <div className="flex min-w-0 items-center gap-3">
         <div
           className={`
-            w-11 h-11 rounded-xl
+            w-9 h-9 sm:w-11 sm:h-11 rounded-xl
             flex items-center justify-center
             shrink-0
             ${background}
@@ -300,19 +300,19 @@ export default function Notifications() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 max-w-full space-y-4 md:space-y-6">
       {/* Page header */}
       <div
         className="
-          flex flex-col sm:flex-row
+          flex min-w-0 flex-col sm:flex-row
           sm:items-center
           sm:justify-between gap-4
         "
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <div
             className="
-              w-12 h-12 rounded-xl
+              w-10 h-10 sm:w-12 sm:h-12 rounded-xl
               bg-orange-500/10
               text-orange-500
               flex items-center
@@ -344,7 +344,7 @@ export default function Notifications() {
           onClick={refreshNotifications}
           disabled={disabled || refreshing}
           className="
-            inline-flex items-center
+            inline-flex w-full sm:w-auto min-h-[44px] items-center
             justify-center gap-2
             px-4 py-2.5 rounded-xl
             border border-orange-500/20
@@ -422,7 +422,7 @@ export default function Notifications() {
         <div
           role="status"
           className="
-            flex items-center gap-3
+            flex min-w-0 items-center gap-3
             p-4 rounded-xl
             border border-green-500/20
             bg-green-500/10
@@ -499,7 +499,7 @@ export default function Notifications() {
       )}
 
       {/* Filters and bulk actions */}
-      <div className="card p-4 sm:p-5 space-y-4">
+      <div className="card min-w-0 p-3 sm:p-5 space-y-4">
         <div
           className="
             flex flex-col lg:flex-row
@@ -510,7 +510,7 @@ export default function Notifications() {
           {/* Read/unread filters */}
           <div
             className="
-              inline-flex items-center
+              flex flex-wrap items-center
               gap-1 p-1 rounded-xl
               bg-gray-500/10
               self-start
@@ -533,7 +533,7 @@ export default function Notifications() {
                   className={`
                     inline-flex items-center
                     justify-center gap-2
-                    px-3 sm:px-4 py-2
+                    px-2 sm:px-4 py-2 min-h-[44px]
                     rounded-lg text-sm
                     font-medium
                     transition-colors
@@ -556,7 +556,7 @@ export default function Notifications() {
           {/* Notification type filter */}
           <div
             className="
-              flex items-center gap-2
+              flex w-full lg:w-auto min-w-0 items-center gap-2
             "
           >
             <Filter
@@ -575,7 +575,7 @@ export default function Notifications() {
               aria-label="Notification type"
               className="
                 input
-                w-full lg:w-auto
+                min-w-0 flex-1 w-full lg:w-auto
                 text-sm
               "
             >
@@ -598,7 +598,7 @@ export default function Notifications() {
         {/* Bulk actions */}
         <div
           className="
-            flex items-center
+            flex min-w-0 items-center
             flex-wrap gap-2
           "
         >
@@ -610,7 +610,7 @@ export default function Notifications() {
             }
             className="
               inline-flex items-center gap-2
-              px-3 py-2 rounded-lg
+              px-3 py-2 min-h-[44px] rounded-lg
               text-xs sm:text-sm
               font-medium text-orange-500
               bg-orange-500/10
@@ -635,7 +635,7 @@ export default function Notifications() {
             }
             className="
               inline-flex items-center gap-2
-              px-3 py-2 rounded-lg
+              px-3 py-2 min-h-[44px] rounded-lg
               text-xs sm:text-sm
               text-muted
               hover:text-red-400
@@ -660,7 +660,7 @@ export default function Notifications() {
             }
             className="
               inline-flex items-center gap-2
-              px-3 py-2 rounded-lg
+              px-3 py-2 min-h-[44px] rounded-lg
               text-xs sm:text-sm
               text-red-400
               hover:bg-red-500/10
@@ -706,7 +706,7 @@ export default function Notifications() {
                 className="text-red-400 shrink-0"
               />
 
-              <div className="flex-1">
+              <div className="flex-1 min-w-0 break-words">
                 <h3 className="font-semibold text-red-400">
                   {confirmAction === "clear-all"
                     ? "Delete all notifications?"
@@ -725,7 +725,7 @@ export default function Notifications() {
                   of the selected filters.
                 </p>
 
-                <div className="flex gap-2 mt-4">
+                <div className="flex flex-wrap gap-2 mt-4">
                   <button
                     type="button"
                     onClick={handleConfirmAction}
@@ -777,7 +777,7 @@ export default function Notifications() {
       </div>
 
       {/* Notification history */}
-      <div className="card p-4 sm:p-6">
+      <div className="card min-w-0 p-3 sm:p-6">
         <div
           className="
             flex items-center
@@ -900,7 +900,7 @@ export default function Notifications() {
         {!loading && (
           <div
             aria-busy={refreshing}
-            className="space-y-3"
+            className="w-full min-w-0 space-y-3"
           >
             {notifications.map(
               (notification) => (
@@ -918,7 +918,7 @@ export default function Notifications() {
           pagination.totalPages > 1 && (
             <div
               className="
-                flex flex-col sm:flex-row
+                flex min-w-0 flex-col sm:flex-row
                 sm:items-center
                 sm:justify-between
                 gap-4 mt-6 pt-5
@@ -943,7 +943,7 @@ export default function Notifications() {
               <div
                 className="
                   flex items-center
-                  justify-between sm:justify-end
+                  flex-wrap justify-between sm:justify-end
                   gap-3
                 "
               >
@@ -960,7 +960,7 @@ export default function Notifications() {
                   }
                   className="
                     inline-flex items-center
-                    gap-1 px-3 py-2
+                    gap-1 px-2 sm:px-3 py-2 min-h-[44px]
                     rounded-lg
                     border border-gray-500/20
                     text-sm text-muted
@@ -999,7 +999,7 @@ export default function Notifications() {
                   }
                   className="
                     inline-flex items-center
-                    gap-1 px-3 py-2
+                    gap-1 px-2 sm:px-3 py-2 min-h-[44px]
                     rounded-lg
                     border border-gray-500/20
                     text-sm text-muted

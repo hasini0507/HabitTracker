@@ -167,7 +167,7 @@ export default function Sidebar() {
     "U";
 
   return (
-    <aside className="hidden md:flex md:flex-col w-64 fixed inset-y-0 left-0 z-30 glass border-r">
+    <aside className="app-sidebar flex-col w-64 fixed inset-y-0 left-0 z-30 glass border-r">
 
       {/* Application logo */}
       <div className="px-6 py-5 border-b divider">

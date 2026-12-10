@@ -441,8 +441,8 @@ export default function ReminderModal({
   return (
     <div
       className="
-        fixed inset-0 z-50
-        flex items-center justify-center
+        fixed inset-0 z-[80]
+        flex items-end sm:items-center justify-center
         bg-black/70 backdrop-blur-sm
         p-4
       "
@@ -458,7 +458,7 @@ export default function ReminderModal({
           card w-full max-w-lg
           max-h-[90dvh]
           overflow-y-auto
-          p-6 shadow-2xl
+          p-3 md:p-6 shadow-2xl
         "
         onClick={(event) =>
           event.stopPropagation()
@@ -484,7 +484,7 @@ export default function ReminderModal({
               Reminder Settings
             </h2>
 
-            <p className="text-sm text-muted truncate">
+            <p className="text-xs md:text-sm text-muted break-words">
               {habit?.name || "Habit"}
             </p>
           </div>
@@ -677,7 +677,7 @@ export default function ReminderModal({
                   Frequency
                 </label>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
                   {["daily", "weekly"].map(
                     (frequency) => (
                       <button
@@ -727,7 +727,7 @@ export default function ReminderModal({
                     Select reminder days
                   </label>
 
-                  <div className="grid grid-cols-7 gap-1.5">
+                  <div className="grid grid-cols-4 min-[420px]:grid-cols-7 gap-2">
                     {DAYS.map((day) => {
                       const selected =
                         settings.daysOfWeek.includes(
@@ -1004,7 +1004,7 @@ export default function ReminderModal({
                   Your habit will not be deleted.
                 </p>
 
-                <div className="flex gap-3 mt-3">
+                <div className="flex flex-wrap gap-2 mt-3">
                   <button
                     type="button"
                     disabled={busy}
@@ -1045,7 +1045,7 @@ export default function ReminderModal({
             )}
 
             {/* Footer actions */}
-            <div className="flex gap-3 pt-2">
+            <div className="flex flex-wrap gap-2 pt-2">
               {reminderId && !confirmDelete && (
                 <button
                   type="button"

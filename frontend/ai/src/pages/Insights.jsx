@@ -424,7 +424,7 @@ const generateReport = async () => {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="w-full min-w-0 space-y-4 md:space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
@@ -451,7 +451,7 @@ const generateReport = async () => {
 <AICoach />
      {/* AI Weekly Report */}
 
-<div className="card p-6 relative overflow-hidden">
+<div className="card min-w-0 p-3 md:p-6 relative overflow-hidden">
 
   <div
     className="absolute inset-0 pointer-events-none opacity-50"
@@ -469,7 +469,7 @@ const generateReport = async () => {
 
       <div className="flex items-center gap-3">
 
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/30">
+        <div className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/30">
 
           <Sparkles size={18} />
 
@@ -497,7 +497,7 @@ const generateReport = async () => {
         type="button"
         onClick={generateReport}
         disabled={reportLoading}
-        className="btn-primary flex items-center gap-2"
+        className="btn-primary w-full sm:w-auto flex items-center justify-center gap-2"
       >
 
         <RefreshCw
@@ -592,7 +592,7 @@ const generateReport = async () => {
     {/* Report content */}
 
     {report && (
-      <Markdown className="glass rounded-xl p-4 text-sm">
+      <Markdown className="glass rounded-xl p-3 md:p-4 text-sm min-w-0 break-words">
 
         {report}
 
@@ -602,7 +602,7 @@ const generateReport = async () => {
     {/* Empty state */}
 
     {!report && !reportLoading && (
-      <div className="glass rounded-xl p-6 text-center">
+      <div className="glass rounded-xl p-4 md:p-6 text-center">
 
         <Sparkles
           size={30}
@@ -629,31 +629,31 @@ const generateReport = async () => {
 </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="card p-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 min-w-0">
+        <div className="card min-w-0 p-3 md:p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-muted">
             <Activity size={14} /> Completions
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <div className="text-2xl font-semibold">{totalDone}</div>
+          <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+            <div className="text-xl md:text-2xl font-semibold">{totalDone}</div>
             <DeltaPill />
           </div>
           <div className="text-xs text-muted mt-0.5">vs last week</div>
         </div>
-        <div className="card p-4">
+        <div className="card min-w-0 p-3 md:p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-muted">
             <TrendingUp size={14} /> Completion rate
           </div>
-          <div className="text-2xl font-semibold mt-1">{completionRate}%</div>
+          <div className="text-xl md:text-2xl font-semibold mt-1">{completionRate}%</div>
           <div className="text-xs text-muted mt-0.5">
             {totalDone}/{totalSlots} slots
           </div>
         </div>
-        <div className="card p-4">
+        <div className="card min-w-0 p-3 md:p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-muted">
             <CalendarRange size={14} /> Best day
           </div>
-          <div className="text-2xl font-semibold mt-1">
+          <div className="text-xl md:text-2xl font-semibold mt-1">
             {bestDay?.count ? bestDay.label : "—"}
           </div>
           <div className="text-xs text-muted mt-0.5">
@@ -662,15 +662,15 @@ const generateReport = async () => {
               : "no data"}
           </div>
         </div>
-        <div className="card p-4">
+        <div className="card min-w-0 p-3 md:p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-muted">
             <Trophy size={14} /> Top habit
           </div>
-          <div className="mt-1 truncate flex items-center gap-1.5">
+          <div className="mt-1 flex items-start gap-1.5 min-w-0">
             {topHabit?.done ? (
               <>
                 <HabitIcon icon={topHabit.habit.icon} size={20} className="shrink-0" />
-                <span className="font-medium truncate">
+                <span className="font-medium min-w-0 break-words">
                   {topHabit.habit.name}
                 </span>
               </>
@@ -687,11 +687,11 @@ const generateReport = async () => {
       </div>
 
       {/* Charts row 1 */}
-      <div className="grid lg:grid-cols-2 gap-5">
-        <div className="card p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-5 min-w-0">
+        <div className="card min-w-0 p-3 md:p-5">
           <div className="text-sm font-medium mb-3">Completions by day</div>
-          <div style={{ width: "100%", height: 240 }}>
-            <ResponsiveContainer>
+          <div className="w-full min-w-0 h-[210px] md:h-[240px]">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <BarChart data={dailyData}>
                 <defs>
                   <linearGradient id="day-bar" x1="0" y1="0" x2="0" y2="1">
@@ -707,6 +707,7 @@ const generateReport = async () => {
                   tickLine={false}
                 />
                 <YAxis
+                  width={32}
                   tick={{ fontSize: 12, fill: tick }}
                   axisLine={false}
                   tickLine={false}
@@ -726,12 +727,12 @@ const generateReport = async () => {
           </div>
         </div>
 
-        <div className="card p-5">
+        <div className="card min-w-0 p-3 md:p-5">
           <div className="text-sm font-medium mb-3">
             This week vs last week
           </div>
-          <div style={{ width: "100%", height: 240 }}>
-            <ResponsiveContainer>
+          <div className="w-full min-w-0 h-[210px] md:h-[240px]">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <BarChart data={compareData}>
                 <CartesianGrid strokeDasharray="3 3" stroke={grid} />
                 <XAxis
@@ -741,6 +742,7 @@ const generateReport = async () => {
                   tickLine={false}
                 />
                 <YAxis
+                  width={32}
                   tick={{ fontSize: 12, fill: tick }}
                   axisLine={false}
                   tickLine={false}
@@ -761,16 +763,16 @@ const generateReport = async () => {
       </div>
 
       {/* Charts row 2 */}
-      <div className="grid lg:grid-cols-[1fr_1.4fr] gap-5">
-        <div className="card p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3 md:gap-5 min-w-0">
+        <div className="card min-w-0 p-3 md:p-5">
           <div className="text-sm font-medium mb-3">By category</div>
           {!categoryData.length ? (
             <div className="text-sm text-muted py-10 text-center">
               No completions yet this week.
             </div>
           ) : (
-            <div style={{ width: "100%", height: 240 }}>
-              <ResponsiveContainer>
+            <div className="w-full min-w-0 h-[210px] md:h-[240px]">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <PieChart>
                   <Pie
                     data={categoryData}
@@ -798,8 +800,8 @@ const generateReport = async () => {
           )}
         </div>
 
-        <div className="card p-5">
-          <div className="flex items-center justify-between mb-3">
+        <div className="card min-w-0 p-3 md:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="text-sm font-medium">Habit performance</div>
             <div className="text-xs text-muted">vs target this week</div>
           </div>
@@ -811,12 +813,12 @@ const generateReport = async () => {
             <div className="space-y-3">
               {perHabit.map(({ habit, done, target, pct }) => (
                 <div key={habit._id}>
-                  <div className="flex items-center justify-between text-sm mb-1">
+                  <div className="flex items-center justify-between gap-2 text-sm mb-1">
                     <div className="flex items-center gap-2 min-w-0">
                       <HabitIcon icon={habit.icon} size={18} className="shrink-0" />
-                      <span className="truncate">{habit.name}</span>
+                      <span className="min-w-0 break-words">{habit.name}</span>
                     </div>
-                    <span className="text-muted text-xs">
+                    <span className="text-muted text-xs shrink-0">
                       {done}/{target} · {pct}%
                     </span>
                   </div>
@@ -843,8 +845,8 @@ const generateReport = async () => {
 
       {/* Streak board */}
       {!!habits.filter((h) => !h.isArchived).length && (
-        <div className="card p-5">
-          <div className="flex items-center justify-between mb-3">
+        <div className="card min-w-0 p-3 md:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="text-sm font-medium">Active streaks</div>
             <div className="text-xs text-muted">
               {activeStreaks} of {habits.filter((h) => !h.isArchived).length}
@@ -859,7 +861,7 @@ const generateReport = async () => {
                 return (
                   <div
                     key={h._id}
-                    className="rounded-xl glass p-3 flex items-center gap-3"
+                    className="rounded-xl glass min-w-0 p-2 md:p-3 flex items-center gap-2 md:gap-3"
                   >
                     <span
                       className="w-9 h-9 rounded-lg flex items-center justify-center text-lg shrink-0"
@@ -871,7 +873,7 @@ const generateReport = async () => {
                       <HabitIcon icon={h.icon} size={18} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm truncate">{h.name}</div>
+                      <div className="text-xs md:text-sm break-words">{h.name}</div>
                       <div
                         className={`text-xs font-medium ${
                           cur > 0 ? "text-orange-500" : "text-faint"

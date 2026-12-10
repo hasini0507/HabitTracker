@@ -1,8 +1,4 @@
-import {
-  useState,
-  useEffect,
-} from "react";
-
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -27,7 +23,6 @@ export default function DashboardXP() {
       controller?.abort();
 
       const request = new AbortController();
-
       controller = request;
 
       try {
@@ -49,10 +44,7 @@ export default function DashboardXP() {
     };
 
     const refresh = () => {
-      if (
-        !document.hidden &&
-        navigator.onLine
-      ) {
+      if (!document.hidden && navigator.onLine) {
         load();
       }
     };
@@ -90,41 +82,43 @@ export default function DashboardXP() {
   if (!profile) return null;
 
   return (
-    <section className="card p-5 relative overflow-hidden">
+    <section className="card min-w-0 p-3 md:p-5 relative overflow-hidden">
 
       <div className="absolute -right-12 -top-12 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="relative flex flex-wrap items-center gap-4">
+      <div className="relative flex items-center gap-3 md:gap-4">
 
-        <div className="w-16 h-16 shrink-0 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex flex-col items-center justify-center text-white shadow-lg">
+        {/* Level badge */}
+        <div className="w-12 h-12 md:w-16 md:h-16 shrink-0 rounded-xl md:rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex flex-col items-center justify-center text-white shadow-lg">
 
-          <Trophy size={23} />
+          <Trophy size={19} />
 
-          <span className="font-bold">
+          <span className="text-sm md:text-base font-bold">
             {profile.level}
           </span>
 
         </div>
 
-        <div className="flex-1">
+        {/* Progress details */}
+        <div className="flex-1 min-w-0">
 
-          <p className="text-xs text-muted">
+          <p className="text-[11px] md:text-xs text-muted">
             Your progress
           </p>
 
-          <h2 className="text-xl font-bold">
+          <h2 className="text-lg md:text-xl font-bold">
             Level {profile.level}
           </h2>
 
-          <div className="flex flex-wrap gap-3 mt-1 text-xs">
+          <div className="flex flex-wrap gap-x-2 gap-y-1 mt-1 text-[11px] md:text-xs">
 
             <span className="flex items-center gap-1 text-amber-500">
-              <Zap size={14} />
+              <Zap size={13} />
               {profile.totalXP} XP
             </span>
 
             <span className="flex items-center gap-1 text-purple-500">
-              <Medal size={14} />
+              <Medal size={13} />
               {profile.unlockedCount} badges
             </span>
 
@@ -132,17 +126,28 @@ export default function DashboardXP() {
 
         </div>
 
+        {/* Desktop achievements link */}
         <Link
           to="/achievements"
-          className="btn-secondary text-xs"
+          className="btn-secondary hidden sm:inline-flex text-xs whitespace-nowrap"
         >
           View achievements
           <ArrowRight size={15} />
         </Link>
 
+        {/* Compact mobile achievements link */}
+        <Link
+          to="/achievements"
+          className="sm:hidden shrink-0 w-[44px] h-[44px] rounded-xl glass flex items-center justify-center text-amber-500"
+          aria-label="View achievements"
+        >
+          <ArrowRight size={18} />
+        </Link>
+
       </div>
 
-      <div className="mt-5">
+      {/* XP progress */}
+      <div className="mt-4 md:mt-5">
 
         <div className="flex justify-between gap-2 text-xs mb-2">
 
@@ -157,14 +162,13 @@ export default function DashboardXP() {
         </div>
 
         <div
-          className="h-2.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden"
+          className="h-2 md:h-2.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden"
           role="progressbar"
           aria-label="Progress to next level"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={profile.levelProgress}
         >
-
           <div
             className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-600 transition-all duration-500"
             style={{
@@ -177,10 +181,9 @@ export default function DashboardXP() {
               )}%`,
             }}
           />
-
         </div>
 
-        <p className="text-xs text-muted mt-2">
+        <p className="text-[11px] md:text-xs text-muted mt-2">
           {profile.xpToNextLevel} XP to Level{" "}
           {profile.level + 1}
         </p>

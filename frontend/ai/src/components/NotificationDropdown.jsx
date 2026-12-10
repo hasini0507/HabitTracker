@@ -249,7 +249,7 @@ return (
       bg-white dark:bg-[#1c1917]
       border border-gray-500/20
       w-full sm:w-[390px]
-      max-w-[calc(100vw-24px)]
+      min-w-0 max-w-[calc(100vw-16px)]
       rounded-2xl
       shadow-2xl
       overflow-hidden
@@ -258,8 +258,8 @@ return (
       {/* Header */}
       <div
         className="
-          flex items-center gap-3
-          p-4
+          flex items-center gap-2
+          p-2 sm:p-4
           border-b border-gray-500/10
         "
       >
@@ -303,7 +303,7 @@ return (
           title="Refresh notifications"
           aria-label="Refresh notifications"
           className="
-            p-2 rounded-lg
+            w-[44px] h-[44px] shrink-0 flex items-center justify-center rounded-lg
             text-muted
             hover:text-orange-500
             hover:bg-orange-500/10
@@ -328,7 +328,7 @@ return (
           title="Close notifications"
           aria-label="Close notifications"
           className="
-            p-2 rounded-lg
+            w-[44px] h-[44px] shrink-0 flex items-center justify-center rounded-lg
             text-muted
             hover:text-orange-500
             hover:bg-orange-500/10
@@ -344,7 +344,7 @@ return (
         className="
           flex items-center
           justify-between flex-wrap
-          gap-2 px-4 py-3
+          gap-2 px-2 sm:px-4 py-2
           border-b border-gray-500/10
         "
       >
@@ -362,7 +362,7 @@ return (
               handleFilterChange("all")
             }
             className={`
-              px-3 py-1.5 rounded-md
+              px-3 min-h-[44px] py-1.5 rounded-md
               text-xs font-medium
               transition-colors
               ${
@@ -382,7 +382,7 @@ return (
               handleFilterChange("unread")
             }
             className={`
-              px-3 py-1.5 rounded-md
+              px-3 min-h-[44px] py-1.5 rounded-md
               text-xs font-medium
               transition-colors
               ${
@@ -482,7 +482,7 @@ return (
       <div
         aria-busy={loading || refreshing}
         className="
-          max-h-[min(420px,50dvh)]
+          max-h-[min(420px,45dvh)]
           min-h-[160px]
           overflow-y-auto
           overscroll-contain

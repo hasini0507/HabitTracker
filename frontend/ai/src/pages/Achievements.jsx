@@ -69,13 +69,13 @@ function StatCard({
   color,
 }) {
   return (
-    <div className="card p-4">
+    <div className="card min-w-0 p-3 md:p-4">
       <Icon
         size={22}
         style={{ color }}
       />
 
-      <div className="text-2xl font-bold mt-3">
+      <div className="text-lg md:text-2xl font-bold mt-2 md:mt-3">
         {value}
       </div>
 
@@ -91,7 +91,7 @@ function AchievementCard({ achievement }) {
 
   return (
     <div
-      className={`card p-5 relative transition-all ${
+      className={`card min-w-0 p-3 md:p-5 relative transition-all ${
         unlocked
           ? "hover:-translate-y-1"
           : "opacity-70"
@@ -107,7 +107,7 @@ function AchievementCard({ achievement }) {
     >
       <div className="flex items-start justify-between">
         <div
-          className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl"
+          className="w-11 h-11 md:w-14 md:h-14 rounded-2xl flex items-center justify-center text-xl md:text-3xl"
           style={{
             backgroundColor:
               `${achievement.color}20`,
@@ -312,7 +312,7 @@ export default function Achievements() {
       : 0;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="min-w-0 space-y-4 md:space-y-6 animate-fade-in">
 
       {/* HEADER */}
 
@@ -351,13 +351,13 @@ export default function Achievements() {
 
       {/* LEVEL CARD */}
 
-      <section className="card p-6 md:p-8 relative overflow-hidden">
+      <section className="card min-w-0 p-3 md:p-8 relative overflow-hidden">
 
         <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
 
         <div className="relative flex flex-wrap items-center gap-5">
 
-          <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-600 flex flex-col items-center justify-center text-white shadow-lg">
+          <div className="w-16 h-16 md:w-24 md:h-24 shrink-0 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-600 flex flex-col items-center justify-center text-white shadow-lg">
             <Trophy size={30} />
 
             <span className="text-2xl font-bold">
@@ -365,12 +365,12 @@ export default function Achievements() {
             </span>
           </div>
 
-          <div className="flex-1">
+          <div className="flex-1 min-w-0 break-words">
             <p className="text-sm text-amber-500 font-medium">
               Level {profile.level}
             </p>
 
-            <h2 className="text-2xl font-bold mt-1">
+            <h2 className="text-lg md:text-2xl font-bold mt-1">
               {getLevelTitle(profile.level)}
             </h2>
 
@@ -381,13 +381,13 @@ export default function Achievements() {
 
           <Star
             size={36}
-            className="text-amber-500"
+            className="hidden sm:block text-amber-500"
           />
         </div>
 
         <div className="mt-7">
 
-          <div className="flex justify-between text-sm mb-3">
+          <div className="flex flex-wrap justify-between gap-2 text-xs md:text-sm mb-3">
             <span>
               Progress to Level {profile.level + 1}
             </span>
@@ -410,7 +410,7 @@ export default function Achievements() {
 
       {/* STATISTICS */}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
 
         <StatCard
           icon={Zap}
@@ -444,12 +444,12 @@ export default function Achievements() {
 
       {/* XP BREAKDOWN */}
 
-      <section className="card p-5">
+      <section className="card min-w-0 p-3 md:p-5">
 
         <h2 className="font-semibold flex items-center gap-2">
           <Zap
             size={19}
-            className="text-amber-500"
+            className="hidden sm:block text-amber-500"
           />
 
           XP Breakdown
@@ -481,7 +481,7 @@ export default function Achievements() {
           ].map((item) => (
             <div key={item.label}>
 
-              <div className="flex justify-between text-sm mb-2">
+              <div className="flex flex-wrap justify-between gap-2 text-xs md:text-sm mb-2">
                 <span>{item.label}</span>
 
                 <span className="font-medium">
@@ -508,7 +508,7 @@ export default function Achievements() {
 
       {/* BADGE COLLECTION */}
 
-      <section className="card p-5">
+      <section className="card min-w-0 p-3 md:p-5">
 
         <div className="flex justify-between items-center mb-4">
 
@@ -566,7 +566,7 @@ export default function Achievements() {
         </p>
 
         <select
-          className="input w-auto"
+          className="input w-full sm:w-auto"
           value={filter}
           onChange={(event) =>
             setFilter(event.target.value)
