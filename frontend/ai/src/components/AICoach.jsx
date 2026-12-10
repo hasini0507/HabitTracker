@@ -92,29 +92,51 @@ export default function AICoach() {
   // 2. HANDLE AI ACTIONS
   // ==========================================
 
-  async function runAction(action) {
-    if (busyRef.current) return;
+async function runAction(action) {
+  if (busyRef.current) return;
 
-    busyRef.current = true;
+  busyRef.current = true;
+  setLoading(true);
+  setError("");
 
-    setLoading(true);
-    setError("");
+  try {
+    await action();
+    await refreshHistory();
+  } catch (err) {
+    console.error("[AI Coach Error]", {
+      message: err.message,
+      code: err.code,
+      status: err.response?.status,
+      response: err.response?.data,
+    });
 
-    try {
-      await action();
-
-      await refreshHistory();
-    } catch (err) {
+    if (
+      err.code === "ECONNABORTED" ||
+      err.code === "ETIMEDOUT"
+    ) {
+      setError(
+        "The AI coach is taking too long to respond. Please try again."
+      );
+    } else if (err.response?.status === 429) {
+      setError(
+        "Too many AI requests. Please wait before trying again."
+      );
+    } else if (!err.response) {
+      setError(
+        "Unable to connect to the AI server. Check your connection."
+      );
+    } else {
       setError(
         err.response?.data?.message ||
+        err.message ||
         "Something went wrong. Please try again."
       );
-    } finally {
-      busyRef.current = false;
-
-      setLoading(false);
     }
+  } finally {
+    busyRef.current = false;
+    setLoading(false);
   }
+}
 
   // ==========================================
   // 3. GENERATE PERSONAL COACHING

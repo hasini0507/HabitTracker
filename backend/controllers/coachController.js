@@ -194,12 +194,17 @@ export async function coachChat(req, res) {
         .lean(),
     ]);
 
-    const conversation = previous.reverse().map(
-      (item) => ({
-        question: item.question,
-        answer: item.content.slice(0, 2000),
-      })
-    );
+const conversation = previous
+  .reverse()
+  .filter(
+    (item) =>
+      typeof item.question === "string" &&
+      typeof item.content === "string"
+  )
+  .map((item) => ({
+    question: item.question.slice(0, 2000),
+    answer: item.content.slice(0, 2000),
+  }));
 
     const prompt = `
 You are a supportive habit coach.

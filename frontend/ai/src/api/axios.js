@@ -22,6 +22,11 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
+  // Allow additional time for AI generation.
+  if (/^\/?ai(?:\/|$)/.test(config.url || "")) {
+    config.timeout = 90000;
+  }
+
   return config;
 });
 
