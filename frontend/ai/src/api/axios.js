@@ -14,11 +14,33 @@ const api = axios.create({
   },
 });
 
-// Attach authentication token
+const publicPages = [
+  "/",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+];
+
+const publicAuthEndpoints = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/forgot-password",
+  "/auth/reset-password",
+];
+
+function isPublicAuthRequest(url = "") {
+  const path = "/" + url.split("?")[0].replace(/^\/+/, "");
+  return publicAuthEndpoints.includes(path);
+}
+
+// Request interceptor
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
 
-  if (token) {
+  // Do not attach authentication tokens
+  // to public authentication requests.
+  if (token && !isPublicAuthRequest(config.url)) {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
@@ -30,7 +52,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Handle responses
+// Response interceptor
 api.interceptors.response.use(
   (response) => {
     const method =
@@ -47,8 +69,7 @@ api.interceptors.response.use(
       "delete",
     ].includes(method);
 
-    // Synchronize after habit completion,
-    // uncompletion, deletion or archiving.
+    // Synchronize local habit notifications.
     if (
       isMutation &&
       (
@@ -65,7 +86,10 @@ api.interceptors.response.use(
   },
 
   (error) => {
-    if (error.response?.status === 401) {
+    if (
+      error.response?.status === 401 &&
+      !isPublicAuthRequest(error.config?.url)
+    ) {
       const currentToken =
         localStorage.getItem("token");
 
@@ -80,7 +104,7 @@ api.interceptors.response.use(
         localStorage.removeItem("user");
 
         if (
-          !["/", "/login", "/register"].includes(
+          !publicPages.includes(
             window.location.pathname
           )
         ) {

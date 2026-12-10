@@ -1,35 +1,52 @@
-
 import { useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { Sparkles, Sun, Moon } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Sparkles,
+  Sun,
+  Moon,
+  Mail,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+  Loader2,
+  ArrowRight,
+} from "lucide-react";
+
 import { useAuth } from "../context/AuthContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 
 export default function Login() {
-  const { user, login } = useAuth();
+  const { login } = useAuth();
   const { theme, toggle } = useTheme();
-  const loc = useLocation();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [err, setErr] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  if (user) return <Navigate to="/dashboard" replace />;
+  const [err, setErr] = useState("");
 
   const submit = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
+
     setErr("");
     setLoading(true);
 
     try {
-      await login(email, password);
-      navigate(loc.state?.from || "/dashboard", {
-        replace: true,
-      });
-    } catch (e) {
-      setErr(e.response?.data?.message || "Login failed");
+      await login(
+        email.trim().toLowerCase(),
+        password
+      );
+
+      navigate("/dashboard", { replace: true });
+    } catch (error) {
+      setErr(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to log in. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -37,7 +54,10 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
+
+      {/* Theme toggle */}
       <button
+        type="button"
         onClick={toggle}
         className="fixed top-4 right-4 p-2.5 rounded-xl glass"
         aria-label="Toggle theme"
@@ -50,6 +70,8 @@ export default function Login() {
       </button>
 
       <div className="w-full max-w-md">
+
+        {/* Application logo */}
         <Link
           to="/"
           className="flex items-center justify-center gap-2 mb-6"
@@ -64,60 +86,117 @@ export default function Login() {
         </Link>
 
         <div className="card p-7">
+
           <h1 className="text-2xl font-semibold">
             Welcome back
           </h1>
 
-          <p className="text-sm text-muted mt-1">
-            Log in to continue your streaks.
+          <p className="text-sm text-muted mt-2">
+            Log in to continue building better habits.
           </p>
 
-          <form onSubmit={submit} className="mt-6 space-y-4">
+          <form
+            onSubmit={submit}
+            className="mt-6 space-y-4"
+          >
+
+            {/* Email */}
             <div>
-              <label className="label" htmlFor="email">
-                Email
+              <label
+                className="label"
+                htmlFor="email"
+              >
+                Email address
               </label>
 
-              <input
-                id="email"
-                className="input"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
-                required
-                autoFocus
-              />
-            </div>
+              <div className="relative">
+                <Mail
+                  size={18}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                />
 
-            <div>
-              <label className="label" htmlFor="password">
-                Password
-              </label>
-
-              <input
-                id="password"
-                className="input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                required
-              />
-
-              {/* Forgot password link */}
-              <div className="flex justify-end mt-2">
-                <Link
-                  to="/forgot-password"
-                  className="text-sm text-brand-600 dark:text-brand-300 font-medium hover:underline"
-                >
-                  Forgot password?
-                </Link>
+                <input
+                  id="email"
+                  type="email"
+                  className="input pl-10"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) =>
+                    setEmail(e.target.value)
+                  }
+                  autoComplete="email"
+                  required
+                  autoFocus
+                />
               </div>
             </div>
 
+            {/* Password */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+
+                <label
+                  className="label"
+                  htmlFor="password"
+                >
+                  Password
+                </label>
+
+                {/* Forgot password navigation */}
+                <Link
+                  to="/forgot-password"
+                  className="text-sm text-brand-600 dark:text-brand-300 hover:underline"
+                >
+                  Forgot password?
+                </Link>
+
+              </div>
+
+              <div className="relative">
+                <LockKeyhole
+                  size={18}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                />
+
+                <input
+                  id="password"
+                  type={
+                    showPassword
+                      ? "text"
+                      : "password"
+                  }
+                  className="input pl-10 pr-12"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) =>
+                    setPassword(e.target.value)
+                  }
+                  autoComplete="current-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowPassword((prev) => !prev)
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+                  aria-label={
+                    showPassword
+                      ? "Hide password"
+                      : "Show password"
+                  }
+                >
+                  {showPassword ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Error message */}
             {err && (
               <div
                 role="alert"
@@ -127,25 +206,52 @@ export default function Login() {
               </div>
             )}
 
+            {/* Login button */}
             <button
               type="submit"
-              className="btn-primary w-full py-3"
               disabled={loading}
+              className="btn-primary w-full py-3 flex items-center justify-center gap-2"
             >
-              {loading ? "Signing in..." : "Sign in"}
+              {loading ? (
+                <>
+                  <Loader2
+                    size={18}
+                    className="animate-spin"
+                  />
+                  Logging in...
+                </>
+              ) : (
+                <>
+                  Log in
+                  <ArrowRight size={18} />
+                </>
+              )}
             </button>
+
           </form>
 
-          <div className="text-center mt-5 text-sm text-soft">
+          {/* Registration */}
+          <p className="text-sm text-muted text-center mt-6">
             Don't have an account?{" "}
             <Link
               to="/register"
-              className="text-brand-600 dark:text-brand-300 font-medium"
+              className="text-brand-600 dark:text-brand-300 font-medium hover:underline"
             >
-              Create one
+              Create an account
             </Link>
-          </div>
+          </p>
+
         </div>
+
+        <div className="text-center mt-5">
+          <Link
+            to="/"
+            className="text-sm text-muted hover:underline"
+          >
+            Back to home
+          </Link>
+        </div>
+
       </div>
     </div>
   );
